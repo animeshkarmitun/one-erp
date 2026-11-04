@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "creation": "2026-10-27 16:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sales_order_item",
+  "kerp_bulk_no",
+  "four_digit_style",
+  "kerp_style",
+  "utw_po_no",
+  "packing_slip_id",
+  "color_code",
+  "size_code",
+  "qty_units",
+  "uom_type",
+  "pcs_per_ctn",
+  "cartons",
+  "wt_per_ctn_kg",
+  "net_wt_per_ctn_kg",
+  "total_weight_kg",
+  "total_net_weight_kg",
+  "ctn_length_in",
+  "ctn_width_in",
+  "ctn_height_in",
+  "cbm",
+  "online_ebooking_no",
+  "dc_code",
+  "draft_invoice_group"
+ ],
+ "fields": [
+  {
+   "fieldname": "sales_order_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales Order Item",
+   "options": "Sales Order Item"
+  },
+  {
+   "fieldname": "kerp_bulk_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bulk #"
+  },
+  {
+   "fieldname": "four_digit_style",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "4-Digit Style"
+  },
+  {
+   "fieldname": "kerp_style",
+   "fieldtype": "Data",
+   "label": "KERP Style"
+  },
+  {
+   "fieldname": "utw_po_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "UTW / HBI PO #"
+  },
+  {
+   "fieldname": "packing_slip_id",
+   "fieldtype": "Data",
+   "label": "Packing Slip ASN"
+  },
+  {
+   "default": "ASST",
+   "fieldname": "color_code",
+   "fieldtype": "Data",
+   "label": "Color"
+  },
+  {
+   "default": "ASST",
+   "fieldname": "size_code",
+   "fieldtype": "Data",
+   "label": "Size"
+  },
+  {
+   "fieldname": "qty_units",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty (Units)"
+  },
+  {
+   "default": "EA",
+   "fieldname": "uom_type",
+   "fieldtype": "Select",
+   "label": "UOM",
+   "options": "EA\nDZ"
+  },
+  {
+   "default": "24",
+   "fieldname": "pcs_per_ctn",
+   "fieldtype": "Int",
+   "label": "Pcs / Ctn"
+  },
+  {
+   "fieldname": "cartons",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Cartons",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wt_per_ctn_kg",
+   "fieldtype": "Float",
+   "label": "Gross Wt / Ctn (kg)"
+  },
+  {
+   "fieldname": "net_wt_per_ctn_kg",
+   "fieldtype": "Float",
+   "label": "Net Wt / Ctn (kg)"
+  },
+  {
+   "fieldname": "total_weight_kg",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Gross Wt (kg)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_net_weight_kg",
+   "fieldtype": "Float",
+   "label": "Total Net Wt (kg)",
+   "read_only": 1
+  },
+  {
+   "default": "27.0",
+   "fieldname": "ctn_length_in",
+   "fieldtype": "Float",
+   "label": "Ctn L (inch)"
+  },
+  {
+   "default": "15.0",
+   "fieldname": "ctn_width_in",
+   "fieldtype": "Float",
+   "label": "Ctn W (inch)"
+  },
+  {
+   "default": "16.0",
+   "fieldname": "ctn_height_in",
+   "fieldtype": "Float",
+   "label": "Ctn H (inch)"
+  },
+  {
+   "fieldname": "cbm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "CBM",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "online_ebooking_no",
+   "fieldtype": "Data",
+   "label": "Online E-Booking #"
+  },
+  {
+   "default": "WAX",
+   "fieldname": "dc_code",
+   "fieldtype": "Data",
+   "label": "DC Code"
+  },
+  {
+   "fieldname": "draft_invoice_group",
+   "fieldtype": "Data",
+   "label": "Draft Invoice Group"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-27 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Vessel Booking Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

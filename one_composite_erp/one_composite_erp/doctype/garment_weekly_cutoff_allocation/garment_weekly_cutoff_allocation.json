@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "creation": "2026-10-27 16:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "so_item_row",
+  "style_code",
+  "cutoff_date",
+  "allocated_qty",
+  "column_break_fob",
+  "fob_date",
+  "eta_port_date",
+  "destination_port_code",
+  "pso_booking_ref",
+  "is_tba"
+ ],
+ "fields": [
+  {
+   "fieldname": "so_item_row",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "SO Item Row"
+  },
+  {
+   "fieldname": "style_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Style Code"
+  },
+  {
+   "fieldname": "cutoff_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Cut-Off Date"
+  },
+  {
+   "fieldname": "allocated_qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Allocated Qty"
+  },
+  {
+   "fieldname": "column_break_fob",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fob_date",
+   "fieldtype": "Date",
+   "label": "FOB Date"
+  },
+  {
+   "fieldname": "eta_port_date",
+   "fieldtype": "Date",
+   "label": "ETA Port Date"
+  },
+  {
+   "fieldname": "destination_port_code",
+   "fieldtype": "Data",
+   "label": "Destination Port (e.g. WAX, ORF)"
+  },
+  {
+   "fieldname": "pso_booking_ref",
+   "fieldtype": "Data",
+   "label": "PSO Booking Ref"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_tba",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is TBA"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-27 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Garment Weekly Cutoff Allocation",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

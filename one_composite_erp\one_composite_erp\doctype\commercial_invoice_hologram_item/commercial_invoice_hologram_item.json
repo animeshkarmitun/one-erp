@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "creation": "2026-10-27 16:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "part_id",
+  "kerp_style",
+  "hts_code",
+  "qty_pieces",
+  "value_per_pc",
+  "total_hologram_usd"
+ ],
+ "fields": [
+  {
+   "default": "HTML1",
+   "fieldname": "part_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Part ID"
+  },
+  {
+   "fieldname": "kerp_style",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "KERP Style"
+  },
+  {
+   "default": "6110.20.2041",
+   "fieldname": "hts_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HTS Code"
+  },
+  {
+   "fieldname": "qty_pieces",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty (Pieces)"
+  },
+  {
+   "default": "0.065",
+   "fieldname": "value_per_pc",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Value / Pc (USD)"
+  },
+  {
+   "fieldname": "total_hologram_usd",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Hologram (USD)",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-27 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Commercial Invoice Hologram Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

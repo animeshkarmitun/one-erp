@@ -1,0 +1,32 @@
+{
+ "content": null,
+ "creation": "2026-10-28 16:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-10-28 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "oneerp-procurement-cockpit",
+ "owner": "Administrator",
+ "page_name": "oneerp-procurement-cockpit",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HO Group Procurement Director"
+  },
+  {
+   "role": "HO Procurement Manager"
+  },
+  {
+   "role": "HO Procurement Officer - Fabric"
+  },
+  {
+   "role": "HO Procurement Officer - Trims & Packing"
+  }
+ ],
+ "standard": "Yes",
+ "title": "OneERP Procurement Cockpit"
+}

@@ -1,0 +1,35 @@
+{
+ "content": null,
+ "creation": "2026-10-28 16:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-10-28 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "oneerp-qc-panel",
+ "owner": "Administrator",
+ "page_name": "oneerp-qc-panel",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Factory Store Manager"
+  },
+  {
+   "role": "Factory Store Keeper"
+  },
+  {
+   "role": "Factory QC Inspector"
+  },
+  {
+   "role": "Production Floor Supervisor"
+  },
+  {
+   "role": "HO Group Procurement Director"
+  }
+ ],
+ "standard": "Yes",
+ "title": "OneERP QC Inspection Panel"
+}

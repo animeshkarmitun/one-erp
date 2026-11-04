@@ -1,0 +1,306 @@
+{
+ "actions": [],
+ "autoname": "format:QC-{#####}",
+ "creation": "2026-10-28 16:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "inspection_type",
+  "inspection_date",
+  "status",
+  "column_break_basic",
+  "purchase_receipt",
+  "purchase_receipt_item",
+  "supplier",
+  "inspected_by",
+  "section_grn_roll",
+  "fabric_code",
+  "roll_no",
+  "shade_lot",
+  "column_break_roll",
+  "gsm_standard",
+  "gsm_actual",
+  "gsm_variance_pct",
+  "dia_standard",
+  "dia_actual_inch",
+  "section_4point",
+  "roll_length_yd",
+  "roll_width_inch",
+  "area_sq_yd",
+  "column_break_4point",
+  "defect_points_1",
+  "defect_points_2",
+  "defect_points_3",
+  "defect_points_4",
+  "defect_points_total",
+  "score_per_100_sq_yd",
+  "section_aql",
+  "aql_sample_size",
+  "aql_defects_found",
+  "aql_max_allowed",
+  "section_result",
+  "verdict",
+  "qc_remarks"
+ ],
+ "fields": [
+  {
+   "default": "4-Point Fabric System",
+   "fieldname": "inspection_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Inspection Type",
+   "options": "4-Point Fabric System\nAQL Trim/Packing Inspection",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "inspection_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Inspection Date"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending\nCompleted"
+  },
+  {
+   "fieldname": "column_break_basic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "purchase_receipt",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Purchase Receipt (GRN)",
+   "options": "Purchase Receipt"
+  },
+  {
+   "fieldname": "purchase_receipt_item",
+   "fieldtype": "Data",
+   "label": "GRN Item Row",
+   "read_only": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier / Mill",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "inspected_by",
+   "fieldtype": "Link",
+   "label": "Inspected By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_grn_roll",
+   "fieldtype": "Section Break",
+   "label": "GRN Roll Reference"
+  },
+  {
+   "fieldname": "fabric_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Fabric Code",
+   "options": "Fabric Master"
+  },
+  {
+   "fieldname": "roll_no",
+   "fieldtype": "Data",
+   "label": "Roll #"
+  },
+  {
+   "fieldname": "shade_lot",
+   "fieldtype": "Data",
+   "label": "Shade / Lot #"
+  },
+  {
+   "fieldname": "column_break_roll",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gsm_standard",
+   "fieldtype": "Int",
+   "label": "Standard GSM"
+  },
+  {
+   "fieldname": "gsm_actual",
+   "fieldtype": "Int",
+   "label": "Actual GSM"
+  },
+  {
+   "description": "Auto-computed",
+   "fieldname": "gsm_variance_pct",
+   "fieldtype": "Float",
+   "label": "GSM Variance %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dia_standard",
+   "fieldtype": "Data",
+   "label": "Standard Finish Dia"
+  },
+  {
+   "fieldname": "dia_actual_inch",
+   "fieldtype": "Float",
+   "label": "Actual Dia (inch)"
+  },
+  {
+   "fieldname": "section_4point",
+   "fieldtype": "Section Break",
+   "label": "4-Point Fabric System Scoring"
+  },
+  {
+   "fieldname": "roll_length_yd",
+   "fieldtype": "Float",
+   "label": "Roll Length (Yards)"
+  },
+  {
+   "fieldname": "roll_width_inch",
+   "fieldtype": "Float",
+   "label": "Roll Width (Inch)"
+  },
+  {
+   "description": "Auto-computed: length x width / 36",
+   "fieldname": "area_sq_yd",
+   "fieldtype": "Float",
+   "label": "Area (Sq. Yards)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_4point",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Count of +1 point defects (<=3 inch)",
+   "fieldname": "defect_points_1",
+   "fieldtype": "Int",
+   "label": "+1 Point Defects"
+  },
+  {
+   "description": "Count of +2 point defects (3-6 inch)",
+   "fieldname": "defect_points_2",
+   "fieldtype": "Int",
+   "label": "+2 Point Defects"
+  },
+  {
+   "description": "Count of +3 point defects (6-9 inch)",
+   "fieldname": "defect_points_3",
+   "fieldtype": "Int",
+   "label": "+3 Point Defects"
+  },
+  {
+   "description": "Count of +4 point defects (>9 inch)",
+   "fieldname": "defect_points_4",
+   "fieldtype": "Int",
+   "label": "+4 Point Defects"
+  },
+  {
+   "description": "1xp1 + 2xp2 + 3xp3 + 4xp4 (auto)",
+   "fieldname": "defect_points_total",
+   "fieldtype": "Int",
+   "label": "Total Defect Points",
+   "read_only": 1
+  },
+  {
+   "description": "Auto-computed; PASSED if <= 28",
+   "fieldname": "score_per_100_sq_yd",
+   "fieldtype": "Float",
+   "label": "Score (Points / 100 Sq. Yd)",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_aql",
+   "fieldtype": "Section Break",
+   "label": "AQL Trim / Packing Inspection"
+  },
+  {
+   "fieldname": "aql_sample_size",
+   "fieldtype": "Int",
+   "label": "AQL Sample Size"
+  },
+  {
+   "fieldname": "aql_defects_found",
+   "fieldtype": "Int",
+   "label": "Defects Found"
+  },
+  {
+   "fieldname": "aql_max_allowed",
+   "fieldtype": "Int",
+   "label": "Max Allowed (AQL)"
+  },
+  {
+   "fieldname": "section_result",
+   "fieldtype": "Section Break",
+   "label": "QC Result"
+  },
+  {
+   "fieldname": "verdict",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Verdict",
+   "options": "PASSED\nFAILED",
+   "read_only": 1
+  },
+  {
+   "fieldname": "qc_remarks",
+   "fieldtype": "Small Text",
+   "label": "QC Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-28 22:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Garment QC Inspection",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Factory QC Inspector",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Factory Store Manager"
+  },
+  {
+   "read": 1,
+   "role": "HO Group Procurement Director"
+  },
+  {
+   "read": 1,
+   "role": "HO Procurement Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

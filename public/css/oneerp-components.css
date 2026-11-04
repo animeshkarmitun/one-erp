@@ -1,0 +1,381 @@
+/* ======================================================================
+ * OneERP Component Inventory (design.md §5)
+ * BEM under the `oerp` namespace. Every value references oneerp-tokens.css.
+ * Specificity target 0-1-0 (single class); no ID selectors; no !important.
+ * ====================================================================== */
+
+/* ---------------- KPI grid --------------------------------------------- */
+.oerp__kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--oerp-space-md);
+	margin-block: var(--oerp-space-md);
+
+	@media screen and (max-width: 1024px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	@media screen and (max-width: 640px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------------- KPI card --------------------------------------------- */
+.oerp__kpi-card {
+	min-width: 0;
+	max-width: 100%;
+	background: var(--oerp-surface);
+	border: 1px solid var(--oerp-border);
+	border-radius: var(--oerp-radius-md);
+	box-shadow: var(--oerp-shadow-1);
+	padding: var(--oerp-space-lg);
+	border-inline-start: 3px solid var(--oerp-primary);
+
+	&--ok { border-inline-start-color: var(--oerp-ok-fg); }
+	&--info { border-inline-start-color: var(--oerp-info-fg); }
+	&--warn { border-inline-start-color: var(--oerp-warn-fg); }
+	&--risk { border-inline-start-color: var(--oerp-risk-fg); }
+	&--neutral { border-inline-start-color: var(--oerp-border-strong); }
+}
+
+.oerp__kpi-card__label {
+	font-size: var(--oerp-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--oerp-tracking-label);
+	text-transform: uppercase;
+	color: var(--oerp-text-muted);
+}
+
+.oerp__kpi-card__value {
+	font-size: var(--oerp-text-kpi);
+	font-weight: 700;
+	font-variant-numeric: var(--oerp-nums);
+	color: var(--oerp-text);
+	margin-block: var(--oerp-space-2xs) 0;
+	overflow-wrap: break-word;
+}
+
+.oerp__kpi-card__sub {
+	font-size: var(--oerp-text-xs);
+	color: var(--oerp-text-muted);
+	margin-block-start: var(--oerp-space-2xs);
+}
+
+.oerp__kpi-card--hero .oerp__kpi-card__value {
+	font-size: var(--oerp-text-kpi-hero);
+}
+
+/* ---------------- Panel ------------------------------------------------ */
+.oerp__panel {
+	min-width: 0;
+	background: var(--oerp-surface-raised);
+	border: 1px solid var(--oerp-border);
+	border-radius: var(--oerp-radius-lg);
+	box-shadow: var(--oerp-shadow-1);
+	overflow: hidden;
+	isolation: isolate;
+}
+
+.oerp__panel__title {
+	display: flex;
+	align-items: center;
+	gap: var(--oerp-space-sm);
+	font-size: var(--oerp-text-lg);
+	font-weight: 600;
+	color: var(--oerp-text);
+	padding: var(--oerp-space-md) var(--oerp-space-lg);
+	border-block-end: 1px solid var(--oerp-border);
+}
+
+.oerp__panel__actions {
+	margin-inline-start: auto;
+	display: flex;
+	gap: var(--oerp-space-xs);
+}
+
+.oerp__panel__body {
+	padding: var(--oerp-space-lg);
+	min-width: 0;
+}
+
+/* ---------------- Data table (dense) ----------------------------------- */
+.oerp__data-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--oerp-surface);
+	border: 1px solid var(--oerp-border);
+	border-radius: var(--oerp-radius-md);
+	overflow: hidden;
+	font-size: var(--oerp-text-sm);
+}
+
+.oerp__data-table th {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	background: var(--oerp-surface-sunken);
+	color: var(--oerp-text-muted);
+	font-size: var(--oerp-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--oerp-tracking-label);
+	text-transform: uppercase;
+	text-align: start;
+	padding: var(--oerp-space-sm) var(--oerp-space-md);
+	border-block-end: 1px solid var(--oerp-border-strong);
+}
+
+.oerp__data-table td {
+	padding: var(--oerp-space-xs) var(--oerp-space-md);
+	line-height: 28px;
+	color: var(--oerp-text);
+	border-block-end: 1px solid var(--oerp-border);
+	overflow-wrap: break-word;
+	min-width: 0;
+}
+
+.oerp__data-table tbody tr:last-child td {
+	border-block-end: none;
+}
+
+.oerp__data-table tbody tr {
+	transition: background-color var(--oerp-dur-fast) var(--oerp-ease);
+}
+.oerp__data-table tbody tr:hover {
+	background: var(--oerp-hover-row);
+}
+
+.oerp__data-table--zebra tbody tr:nth-child(even) {
+	background: var(--oerp-surface-sunken);
+}
+
+.oerp__data-table__cell--num {
+	text-align: end;
+	font-variant-numeric: var(--oerp-nums);
+}
+
+.oerp__data-table__cell--strong {
+	font-weight: 600;
+}
+
+.oerp__data-table__row--warn td {
+	background: var(--oerp-warn-bg);
+	color: var(--oerp-warn-fg);
+}
+
+.oerp__data-table__row--risk td {
+	background: var(--oerp-risk-bg);
+	border-inline-start: 3px solid var(--oerp-risk-fg);
+	color: var(--oerp-risk-fg);
+}
+
+/* Sticky identity columns (Master Sheet): pair with inline --oerp-sticky-2 offset */
+.oerp__data-table__cell--sticky {
+	position: sticky;
+	inset-inline-start: var(--oerp-sticky-1, 0px);
+	background: var(--oerp-surface);
+	z-index: 2;
+	border-inline-end: 1px solid var(--oerp-border-strong);
+}
+.oerp__data-table__cell--sticky-2 {
+	inset-inline-start: var(--oerp-sticky-2, 0px);
+}
+
+/* ---------------- Status pill ------------------------------------------ */
+.oerp__status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--oerp-space-2xs);
+	padding: 2px var(--oerp-space-sm);
+	border-radius: var(--oerp-radius-pill);
+	font-size: var(--oerp-text-xs);
+	font-weight: 600;
+	line-height: 1.5;
+	max-width: 100%;
+	white-space: nowrap;
+
+	&--ok { background: var(--oerp-ok-bg); color: var(--oerp-ok-fg); }
+	&--info { background: var(--oerp-info-bg); color: var(--oerp-info-fg); }
+	&--warn { background: var(--oerp-warn-bg); color: var(--oerp-warn-fg); }
+	&--risk { background: var(--oerp-risk-bg); color: var(--oerp-risk-fg); }
+	&--neutral { background: var(--oerp-neutral-bg); color: var(--oerp-neutral-fg); }
+	&--primary { background: var(--oerp-primary); color: var(--oerp-on-primary); }
+}
+
+/* ---------------- Countdown (EX-FTY / cut-off clocks) ------------------ */
+.oerp__countdown {
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--oerp-space-2xs);
+	font-variant-numeric: var(--oerp-nums);
+
+	&--ok &__value { color: var(--oerp-ok-fg); }
+	&--warn &__value { color: var(--oerp-warn-fg); }
+	&--risk &__value { color: var(--oerp-risk-fg); }
+}
+
+.oerp__countdown__value {
+	font-size: var(--oerp-text-md);
+	font-weight: 700;
+}
+
+.oerp__countdown__unit {
+	font-size: var(--oerp-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--oerp-tracking-label);
+	text-transform: uppercase;
+	color: var(--oerp-text-muted);
+}
+
+/* ---------------- Progress bar ----------------------------------------- */
+.oerp__progress {
+	position: relative;
+	block-size: 18px;
+	inline-size: 130px;
+	max-width: 100%;
+	background: var(--oerp-slate-200);
+	border-radius: var(--oerp-radius-pill);
+	overflow: hidden;
+	isolation: isolate;
+
+	&--ok &__fill { background: var(--oerp-ok-fg); }
+}
+
+.oerp__progress__fill {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	background: linear-gradient(90deg, var(--oerp-indigo-500), var(--oerp-indigo-800));
+	border-radius: var(--oerp-radius-pill);
+	transition: inline-size var(--oerp-dur-med) var(--oerp-ease);
+}
+
+.oerp__progress__label {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--oerp-text-2xs);
+	font-weight: 700;
+	color: var(--oerp-text);
+	font-variant-numeric: var(--oerp-nums);
+}
+
+/* ---------------- Toolbar / filter chips / search ---------------------- */
+.oerp__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--oerp-space-sm);
+	margin-block: var(--oerp-space-md);
+	min-width: 0;
+}
+
+.oerp__filter-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--oerp-space-xs);
+	padding: 4px var(--oerp-space-md);
+	border: 1px solid var(--oerp-border-strong);
+	border-radius: var(--oerp-radius-pill);
+	background: var(--oerp-surface);
+	color: var(--oerp-text-muted);
+	font-size: var(--oerp-text-xs);
+	font-weight: 600;
+	cursor: pointer;
+	min-block-size: 28px;
+
+	&:hover { border-color: var(--oerp-primary); color: var(--oerp-primary); }
+	&:focus-visible { outline: none; box-shadow: var(--oerp-focus-ring); }
+	&--active {
+		background: var(--oerp-primary);
+		border-color: var(--oerp-primary);
+		color: var(--oerp-on-primary);
+	}
+}
+
+.oerp__toolbar__search {
+	min-block-size: 32px;
+	padding-inline: var(--oerp-space-sm);
+	border: 1px solid var(--oerp-border-strong);
+	border-radius: var(--oerp-radius-sm);
+	background: var(--oerp-surface);
+	color: var(--oerp-text);
+	font-size: var(--oerp-text-md);
+	font-family: var(--oerp-font-family);
+	min-width: 0;
+
+	&::placeholder { color: var(--oerp-text-faint); }
+	&:focus-visible { outline: none; box-shadow: var(--oerp-focus-ring); border-color: var(--oerp-primary); }
+}
+
+/* ---------------- Buttons ---------------------------------------------- */
+.oerp__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--oerp-space-xs);
+	min-block-size: 36px;
+	min-inline-size: 44px;
+	padding-inline: var(--oerp-space-lg);
+	border: 1px solid transparent;
+	border-radius: var(--oerp-radius-sm);
+	font-family: var(--oerp-font-family);
+	font-size: var(--oerp-text-md);
+	font-weight: 600;
+	cursor: pointer;
+	background: var(--oerp-neutral-bg);
+	color: var(--oerp-neutral-fg);
+	transition: background-color var(--oerp-dur-fast) var(--oerp-ease),
+		border-color var(--oerp-dur-fast) var(--oerp-ease);
+
+	&:hover { background: var(--oerp-hover-row); }
+	&:focus-visible { outline: none; box-shadow: var(--oerp-focus-ring); }
+	&[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+	&--primary { background: var(--oerp-primary); color: var(--oerp-on-primary); }
+	&--primary:hover { background: var(--oerp-primary-hover); }
+	&--ghost { background: transparent; border-color: var(--oerp-border-strong); color: var(--oerp-text); }
+	&--danger { background: var(--oerp-risk-fg); color: #ffffff; }
+	&--lg { min-block-size: 44px; font-size: var(--oerp-text-lg); }
+}
+
+/* ---------------- Empty state ------------------------------------------ */
+.oerp__empty {
+	padding: var(--oerp-space-2xl);
+	text-align: center;
+	color: var(--oerp-text-muted);
+	font-size: var(--oerp-text-md);
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+.oerp__empty__icon {
+	font-size: var(--oerp-text-xl);
+	display: block;
+	margin-block-end: var(--oerp-space-sm);
+}
+
+/* ---------------- Chart mount ------------------------------------------ */
+.oerp__chart {
+	position: relative;
+	min-block-size: 220px;
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* ---------------- Skeleton --------------------------------------------- */
+.oerp__skeleton {
+	border-radius: var(--oerp-radius-sm);
+	background: var(--oerp-slate-200);
+	animation: oerp-pulse 1.4s ease-in-out infinite;
+	min-width: 0;
+
+	&--line { block-size: 10px; margin-block: var(--oerp-space-xs); }
+	&--card { block-size: 92px; }
+}
+
+@keyframes oerp-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.55; }
+}

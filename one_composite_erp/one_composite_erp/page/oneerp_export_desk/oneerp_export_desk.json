@@ -1,0 +1,26 @@
+{
+ "content": null,
+ "creation": "2026-10-30 20:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-10-30 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "oneerp-export-desk",
+ "owner": "Administrator",
+ "page_name": "oneerp-export-desk",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Commercial Export Executive"
+  },
+  {
+   "role": "Commercial GM"
+  }
+ ],
+ "standard": "Yes",
+ "title": "OneERP Export & Shipment Desk"
+}

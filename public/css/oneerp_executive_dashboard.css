@@ -1,0 +1,297 @@
+/* ======================================================================
+   Prompt 15: OneERP Executive Dashboard styles
+   ====================================================================== */
+
+.oed-wrapper {
+	padding: 14px 4px 40px;
+	font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- Entity tabs ---------- */
+.oed-entity-tabs {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+
+.oed-entity-tab {
+	border: 1px solid #e2e8f0;
+	border-radius: 999px;
+	background: #f8fafc;
+	color: #475569;
+	font-size: 12.5px;
+	font-weight: 700;
+	padding: 8px 16px;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.oed-entity-tab:hover { border-color: #312e81; color: #312e81; }
+
+.oed-entity-tab.active {
+	background: linear-gradient(90deg, #1e1b4b, #4338ca);
+	border-color: #312e81;
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(49, 46, 129, 0.35);
+}
+
+/* ---------- KPI cards (dark executive style) ---------- */
+.oed-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.oed-kpi-card {
+	border-radius: 16px;
+	padding: 16px 18px;
+	color: #ffffff;
+	box-shadow: 0 10px 24px -10px rgba(2, 6, 23, 0.45);
+}
+
+.oed-kpi-card.dark-blue { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+.oed-kpi-card.dark-red { background: linear-gradient(135deg, #7f1d1d, #ef4444); }
+.oed-kpi-card.dark-amber { background: linear-gradient(135deg, #78350f, #f59e0b); }
+.oed-kpi-card.dark-green { background: linear-gradient(135deg, #064e3b, #10b981); }
+
+.oed-kpi-label {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 12px;
+	font-weight: 700;
+	opacity: 0.92;
+	margin-bottom: 8px;
+}
+
+.oed-kpi-label i { font-size: 16px; opacity: 0.85; }
+
+.oed-kpi-value {
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.oed-kpi-sub {
+	margin-top: 6px;
+	font-size: 11.5px;
+	font-weight: 600;
+	opacity: 0.85;
+}
+
+.oed-red-badge { animation: oed-pulse 1.5s infinite; }
+.oed-amber-badge { animation: oed-amber-pulse 1.8s infinite; }
+
+@keyframes oed-pulse {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.06); }
+}
+
+@keyframes oed-amber-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.75; }
+}
+
+/* ---------- Panels ---------- */
+.oed-two-col {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px;
+	margin-bottom: 14px;
+}
+
+.oed-panel {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 14px;
+	padding: 16px;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.oed-panel-title {
+	font-size: 14px;
+	font-weight: 800;
+	color: #1e293b;
+	margin-bottom: 12px;
+	letter-spacing: -0.01em;
+}
+
+.oed-note {
+	margin-top: 10px;
+	font-size: 11px;
+	color: #94a3b8;
+	font-weight: 600;
+}
+
+.oed-empty {
+	color: #94a3b8;
+	font-size: 13px;
+	text-align: center;
+	padding: 20px 8px;
+}
+
+.muted { color: #94a3b8; font-weight: 600; }
+
+/* ---------- Spend breakdown ---------- */
+.oed-spend-row {
+	display: grid;
+	grid-template-columns: 210px 1fr 150px;
+	gap: 10px;
+	align-items: center;
+	padding: 7px 0;
+}
+
+.oed-spend-label {
+	font-size: 12px;
+	font-weight: 700;
+	color: #334155;
+}
+
+.oed-spend-track {
+	background: #f1f5f9;
+	border-radius: 999px;
+	height: 14px;
+	overflow: hidden;
+}
+
+.oed-spend-bar {
+	height: 100%;
+	border-radius: 999px;
+	transition: width 0.4s ease;
+	min-width: 4px;
+}
+
+.oed-spend-value {
+	text-align: right;
+	font-size: 12.5px;
+	font-weight: 800;
+	color: #0f172a;
+	font-variant-numeric: tabular-nums;
+}
+
+.oed-spend-pct {
+	margin-left: 6px;
+	font-size: 10.5px;
+	color: #94a3b8;
+}
+
+/* ---------- Approvals queue ---------- */
+.oed-approval-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	margin-bottom: 8px;
+	flex-wrap: wrap;
+	background: #f8fafc;
+}
+
+.oed-approval-row:hover { background: #ffffff; border-color: #c7d2fe; }
+
+.oed-apr-main {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	min-width: 180px;
+}
+
+.oed-apr-po { font-size: 12.5px; color: #1e293b; }
+
+.oed-apr-supplier {
+	background: #e0f2fe;
+	color: #0369a1;
+	font-size: 10.5px;
+	font-weight: 800;
+	padding: 2px 8px;
+	border-radius: 999px;
+}
+
+.oed-apr-pi { font-size: 11px; color: #64748b; font-weight: 600; }
+
+.oed-apr-meta {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.oed-apr-buyer { font-size: 11px; color: #6b7280; font-weight: 600; }
+
+.oed-apr-amount { font-size: 13px; color: #0f172a; font-variant-numeric: tabular-nums; }
+
+.oed-apr-amount .muted { font-size: 10.5px; }
+
+.oed-tier-badge {
+	font-size: 10px;
+	font-weight: 800;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #e2e8f0;
+	color: #334155;
+}
+
+.oed-tier-badge.tier-1 { background: #dcfce7; color: #166534; }
+.oed-tier-badge.tier-2 { background: #fef3c7; color: #92400e; }
+.oed-tier-badge.tier-3 { background: #ffedd5; color: #9a3412; }
+.oed-tier-badge.tier-4 { background: #fee2e2; color: #b91c1c; }
+
+.oed-apr-actions { display: flex; gap: 6px; }
+
+/* ---------- Inventory health ---------- */
+.oed-inv-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px solid #e2e8f0;
+	margin-bottom: 8px;
+	background: #f8fafc;
+}
+
+.oed-inv-item.alert { border-color: #fecaca; background: #fef2f2; }
+.oed-inv-item.awaiting { border-style: dashed; }
+
+.oed-inv-label { font-size: 12px; font-weight: 700; color: #475569; }
+
+.oed-inv-value { font-size: 12.5px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
+
+/* ---------- Supplier scorecard ---------- */
+.oed-score-row {
+	display: grid;
+	grid-template-columns: 1.4fr 1.2fr 1fr 1fr;
+	gap: 8px;
+	align-items: center;
+	padding: 9px 4px;
+	border-bottom: 1px dashed #e2e8f0;
+}
+
+.oed-score-name { font-size: 12.5px; color: #1e293b; }
+
+.oed-score-stars { font-size: 12px; color: #f59e0b; letter-spacing: 1px; }
+
+.oed-score-pct {
+	font-size: 11px;
+	font-weight: 700;
+	padding: 2px 8px;
+	border-radius: 999px;
+}
+
+.oed-score-pct.on-time { background: #dcfce7; color: #166534; }
+.oed-score-pct.quality { background: #e0f2fe; color: #0369a1; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+	.oed-two-col { grid-template-columns: 1fr; }
+	.oed-spend-row { grid-template-columns: 1fr; text-align: left; }
+	.oed-spend-value { text-align: left; }
+	.oed-score-row { grid-template-columns: 1fr 1fr; }
+}

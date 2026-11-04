@@ -1,0 +1,35 @@
+{
+ "content": null,
+ "creation": "2026-10-28 16:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-10-28 16:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "oneerp-executive-dashboard",
+ "owner": "Administrator",
+ "page_name": "oneerp-executive-dashboard",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "MD / CEO"
+  },
+  {
+   "role": "CFO"
+  },
+  {
+   "role": "HO Group Procurement Director"
+  },
+  {
+   "role": "HO Procurement Manager"
+  },
+  {
+   "role": "Commercial GM"
+  }
+ ],
+ "standard": "Yes",
+ "title": "OneERP Executive Dashboard"
+}

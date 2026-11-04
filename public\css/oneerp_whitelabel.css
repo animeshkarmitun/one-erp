@@ -1,0 +1,22 @@
+/* OneERP White-Label Styles */
+
+/* Navbar logo sizing */
+.navbar-home .app-logo {
+	height: 24px;
+	width: auto;
+	object-fit: contain;
+}
+
+/* Hide "Powered by ERPNext" or "Powered by Frappe" footer text */
+.page-container .footer-powered,
+.web-footer .powered,
+footer .powered-by,
+.login-footer .powered {
+	display: none !important;
+}
+
+/* Login page — hide default ERPNext branding footer */
+.for-login .page-card .page-card-body .login-footer .btn-login-area + p,
+.for-login .powered {
+	display: none !important;
+}

@@ -1,0 +1,133 @@
+{% extends "templates/web.html" %}
+
+{% block head_include %}
+<link rel="stylesheet" href="/assets/one_composite_erp/css/oneerp-tokens.css">
+<link rel="stylesheet" href="/assets/one_composite_erp/css/oneerp_login.css">
+{% endblock %}
+
+{% block banner %}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block page_content %}
+<div class="oneerp-login-wrap">
+	<div class="oneerp-login-aurora"></div>
+
+	<div class="oneerp-login-card">
+		<!-- Language Toggle -->
+		<div class="oneerp-lang-toggle" id="oneerp-lang-toggle" role="group" aria-label="Language">
+			<button type="button" class="lang-btn" data-lang="en" data-en="English" data-bn="English">English</button>
+			<span class="lang-sep">|</span>
+			<button type="button" class="lang-btn" data-lang="bn" data-en="🌐 বাংলা" data-bn="🌐 বাংলা">🌐 বাংলা</button>
+		</div>
+
+		<!-- Brand Header -->
+		<div class="oneerp-brand-head">
+			<span class="one-group-badge">ONE GROUP</span>
+			<div class="oneerp-logo-line">
+				<span class="oneerp-diamond">&#9670;</span>
+				<span class="oneerp-wordmark">OneERP</span>
+			</div>
+			<p class="oneerp-subtitle"
+				data-en="Unified Operations Platform — Head Office &amp; Factory Suite"
+				data-bn="ইউনিফায়েড অপারেশন্স প্ল্যাটফর্ম — হেড অফিস ও ফ্যাক্টরি স্যুট">
+				Unified Operations Platform — Head Office &amp; Factory Suite
+			</p>
+		</div>
+
+		<!-- Login Form -->
+		<form id="oneerp-login-form" class="oneerp-form" novalidate>
+			<div class="oneerp-field">
+				<label class="oneerp-label" for="oneerp-usr"
+					data-en="Email Address or Employee ID"
+					data-bn="ইমেইল অ্যাড্রেস বা এমপ্লয়ি আইডি">Email Address or Employee ID</label>
+				<div class="oneerp-input-wrap">
+					<span class="oneerp-input-icon">&#128231;</span>
+					<input type="text" id="oneerp-usr" name="usr" class="oneerp-input" autocomplete="username"
+						autofocus required
+						placeholder="e.g. name@onegroup.com  /  OCM-1001"
+						data-ph-en="e.g. name@onegroup.com  /  OCM-1001"
+						data-ph-bn="যেমন name@onegroup.com / OCM-1001">
+				</div>
+			</div>
+
+			<div class="oneerp-field">
+				<label class="oneerp-label" for="oneerp-pwd" data-en="Password" data-bn="পাসওয়ার্ড">Password</label>
+				<div class="oneerp-input-wrap">
+					<span class="oneerp-input-icon">&#128274;</span>
+					<input type="password" id="oneerp-pwd" name="pwd" class="oneerp-input"
+						autocomplete="current-password" required
+						placeholder="Enter your password"
+						data-ph-en="Enter your password"
+						data-ph-bn="আপনার পাসওয়ার্ড দিন">
+					<button type="button" class="oneerp-eye" id="oneerp-eye"
+						data-en="Show" data-bn="দেখান" aria-label="Show password">Show</button>
+				</div>
+			</div>
+
+			<div class="oneerp-alert" id="oneerp-alert" hidden></div>
+
+			<button type="submit" class="oneerp-btn" id="oneerp-submit">
+				<span data-en="&#128273; Login to OneERP" data-bn="&#128273; ওয়ান ইআরপি-তে লগইন করুন">&#128273; Login to OneERP</span>
+			</button>
+
+			<p class="oneerp-helper"
+				data-en="Use your registered OneERP email or Employee ID (e.g. OCM-1001)"
+				data-bn="আপনার রেজিস্টার্ড ওয়ান ইআরপি ইমেইল অথবা এমপ্লয়ি আইডি (যেমন OCM-1001) ব্যবহার করুন">
+				Use your registered OneERP email or Employee ID (e.g. OCM-1001)
+			</p>
+
+			<div class="oneerp-links">
+				<a href="#" id="oneerp-forgot-link"
+					data-en="Forgot password?" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot password?</a>
+			</div>
+		</form>
+
+		<!-- Forgot Password Form -->
+		<form id="oneerp-forgot-form" class="oneerp-form" novalidate hidden>
+			<div class="oneerp-field">
+				<label class="oneerp-label" for="oneerp-forgot-usr"
+					data-en="Email Address or Employee ID"
+					data-bn="ইমেইল অ্যাড্রেস বা এমপ্লয়ি আইডি">Email Address or Employee ID</label>
+				<div class="oneerp-input-wrap">
+					<span class="oneerp-input-icon">&#128231;</span>
+					<input type="text" id="oneerp-forgot-usr" class="oneerp-input" required
+						placeholder="e.g. name@onegroup.com  /  OCM-1001"
+						data-ph-en="e.g. name@onegroup.com  /  OCM-1001"
+						data-ph-bn="যেমন name@onegroup.com / OCM-1001">
+				</div>
+			</div>
+
+			<div class="oneerp-alert" id="oneerp-forgot-alert" hidden></div>
+
+			<button type="submit" class="oneerp-btn oneerp-btn-amber">
+				<span data-en="&#9993; Send reset link" data-bn="&#9993; রিসেট লিংক পাঠান">&#9993; Send reset link</span>
+			</button>
+
+			<div class="oneerp-links">
+				<a href="#" id="oneerp-back-link"
+					data-en="Back to login" data-bn="লগইনে ফিরে যান">Back to login</a>
+			</div>
+		</form>
+
+		<!-- One Group Entity Strip -->
+		<div class="oneerp-entity-strip">
+			<p class="entity-caption" data-en="One Group Entities" data-bn="ওয়ান গ্রুপ এন্টিটি">One Group Entities</p>
+			<div class="entity-pills">
+				{% for entity in entities %}
+				<span class="entity-pill">{{ entity.icon }} {{ entity.name }}</span>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+
+	<div class="oneerp-login-footer">
+		<span data-en="&#169; 2026 One Group &middot; OneERP" data-bn="&#169; ২০২৬ ওয়ান গ্রুপ &middot; ওয়ান ইআরপি">&#169; 2026 One Group &middot; OneERP</span>
+	</div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="/assets/one_composite_erp/js/oneerp_login.js" defer></script>
+{% endblock %}

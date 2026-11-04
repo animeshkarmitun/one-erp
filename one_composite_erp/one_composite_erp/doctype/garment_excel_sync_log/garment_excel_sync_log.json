@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-10-27 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "excel_file",
+  "template_type",
+  "section_sync",
+  "sync_mode",
+  "status",
+  "column_break_counts",
+  "rows_processed",
+  "rows_created",
+  "rows_updated",
+  "masters_auto_created",
+  "section_preview",
+  "diff_preview_json",
+  "error_and_warning_log"
+ ],
+ "fields": [
+  {
+   "default": "XLS-SYNC-.YYYY.-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "XLS-SYNC-.YYYY.-.####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "excel_file",
+   "fieldtype": "Attach",
+   "label": "Excel File",
+   "reqd": 1
+  },
+  {
+   "default": "Auto-Detect",
+   "fieldname": "template_type",
+   "fieldtype": "Select",
+   "label": "Template Type",
+   "options": "Auto-Detect\nMerchandising Master Sheet (KA)\nFabric Library (KNT list)\nWeekly Shipment Plan\nYusen Vessel Booking\nCommercial Invoice & Packing List"
+  },
+  {
+   "fieldname": "section_sync",
+   "fieldtype": "Section Break",
+   "label": "Sync Configuration"
+  },
+  {
+   "default": "Dry Run (Preview Changes)",
+   "fieldname": "sync_mode",
+   "fieldtype": "Select",
+   "label": "Sync Mode",
+   "options": "Dry Run (Preview Changes)\nCommit (Insert & Update)"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nProcessing\nPreview Ready\nCompleted\nCompleted with Warnings\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_counts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "rows_processed",
+   "fieldtype": "Int",
+   "label": "Rows Processed",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "rows_created",
+   "fieldtype": "Int",
+   "label": "Rows Created",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "rows_updated",
+   "fieldtype": "Int",
+   "label": "Rows Updated",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "masters_auto_created",
+   "fieldtype": "Int",
+   "label": "Masters Auto-Created",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_preview",
+   "fieldtype": "Section Break",
+   "label": "Diff Preview & Logs"
+  },
+  {
+   "fieldname": "diff_preview_json",
+   "fieldtype": "Code",
+   "label": "Diff Preview (JSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "error_and_warning_log",
+   "fieldtype": "Long Text",
+   "label": "Error & Warning Log",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-10-27 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Garment Excel Sync Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

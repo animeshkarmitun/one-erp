@@ -1,0 +1,310 @@
+/* Enterprise UI/UX for Garment Merchandising Master Sheet */
+
+.container.page-body {
+    max-width: 100% !important;
+    padding: 0 15px !important;
+}
+
+.gms-wrapper {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+}
+
+/* 6-Card KPI Strip */
+.gms-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.gms-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gms-kpi-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+}
+
+.gms-kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.gms-kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.gms-kpi-card.accent-slate { border-top: 3px solid #64748b; }
+.gms-kpi-card.accent-blue { border-top: 3px solid #2563eb; }
+.gms-kpi-card.accent-green { border-top: 3px solid #059669; }
+.gms-kpi-card.accent-amber { border-top: 3px solid #d97706; }
+.gms-kpi-card.accent-teal { border-top: 3px solid #0d9488; }
+.gms-kpi-card.accent-indigo { border-top: 3px solid #4f46e5; }
+
+/* Filter Toolbar */
+.gms-filter-toolbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.gms-filter-toolbar .form-control {
+    font-size: 12px;
+    height: 32px;
+}
+
+/* Dual Scroll Viewport */
+.gms-top-scroll-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: 12px;
+    margin-bottom: 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    background: #f8fafc;
+}
+
+.gms-top-scroll-spacer {
+    height: 1px;
+}
+
+.gms-viewport {
+    height: calc(100vh - 295px);
+    overflow: auto;
+    position: relative;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Table Architecture */
+.gms-table {
+    font-size: 12px;
+    margin-bottom: 0;
+    white-space: nowrap;
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.gms-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-bottom: 1px solid #334155;
+    border-right: 1px solid #334155;
+    cursor: default;
+    user-select: none;
+}
+
+.gms-table thead th.sortable {
+    cursor: pointer;
+}
+
+.gms-table thead th.sortable:hover {
+    background: #334155;
+}
+
+.gms-table thead tr.column-filter-row th {
+    top: 35px;
+    background: #0f172a;
+    padding: 4px 6px;
+    z-index: 20;
+}
+
+.gms-table thead tr.column-filter-row input,
+.gms-table thead tr.column-filter-row select {
+    width: 100%;
+    font-size: 11px;
+    padding: 2px 4px;
+    height: 22px;
+    border: 1px solid #475569;
+    border-radius: 3px;
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+.gms-table tbody td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    vertical-align: middle;
+    color: #1e293b;
+}
+
+/* Pinned Frozen Columns */
+.gms-table th.pinned-1,
+.gms-table td.pinned-1 {
+    position: sticky;
+    left: 0;
+    width: 45px;
+    min-width: 45px;
+}
+
+.gms-table th.pinned-2,
+.gms-table td.pinned-2 {
+    position: sticky;
+    left: 45px;
+    width: 90px;
+    min-width: 90px;
+}
+
+.gms-table th.pinned-3,
+.gms-table td.pinned-3 {
+    position: sticky;
+    left: 135px;
+    width: 110px;
+    min-width: 110px;
+}
+
+.gms-table th.pinned-4,
+.gms-table td.pinned-4 {
+    position: sticky;
+    left: 245px;
+    width: 110px;
+    min-width: 110px;
+    box-shadow: 3px 0 5px -2px rgba(0,0,0,0.12);
+}
+
+.gms-table thead th.pinned-1,
+.gms-table thead th.pinned-2,
+.gms-table thead th.pinned-3,
+.gms-table thead th.pinned-4 {
+    z-index: 30;
+    background: #1e293b;
+}
+
+.gms-table tbody td.pinned-1,
+.gms-table tbody td.pinned-2,
+.gms-table tbody td.pinned-3,
+.gms-table tbody td.pinned-4 {
+    z-index: 15;
+    background: #ffffff;
+}
+
+.gms-table tbody tr.row-warning td.pinned-1,
+.gms-table tbody tr.row-warning td.pinned-2,
+.gms-table tbody tr.row-warning td.pinned-3,
+.gms-table tbody tr.row-warning td.pinned-4 {
+    background: #fff1f2;
+}
+
+.gms-table tbody tr:hover td.pinned-1,
+.gms-table tbody tr:hover td.pinned-2,
+.gms-table tbody tr:hover td.pinned-3,
+.gms-table tbody tr:hover td.pinned-4 {
+    background: #f1f5f9;
+}
+
+/* Warning & Alert Styling */
+.gms-table tbody tr.row-warning {
+    background-color: #fff1f2;
+}
+
+.gms-table tbody tr.row-warning td:first-child {
+    border-left: 4px solid #ef4444;
+}
+
+.gms-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.badge-po-missing {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 11px;
+    display: inline-block;
+}
+
+.badge-warning-eta {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 11px;
+}
+
+/* Editable Cell UX */
+.gms-cell-editable {
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease, outline 0.15s ease;
+}
+
+.gms-cell-editable:hover {
+    background: #f8fafc;
+    outline: 1px dashed #94a3b8;
+    outline-offset: -1px;
+}
+
+.gms-cell-editable .cell-actions {
+    display: none;
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: #64748b;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.gms-cell-editable:hover .cell-actions {
+    display: inline-flex;
+}
+
+.gms-cell-editable .cell-actions span:hover {
+    color: #2563eb;
+}
+
+.cell-saved-flash {
+    animation: flashGreen 0.8s ease;
+}
+
+@keyframes flashGreen {
+    0% { background-color: #dcfce7; }
+    100% { background-color: transparent; }
+}
+
+.tabular-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}

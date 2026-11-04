@@ -1,0 +1,134 @@
+/* OneERP White-Label Styles */
+
+/* Navbar logo sizing */
+.navbar-home .app-logo {
+	height: 24px;
+	width: auto;
+	object-fit: contain;
+}
+
+/* Hide "Powered by ERPNext" or "Powered by Frappe" footer text */
+.page-container .footer-powered,
+.web-footer .powered,
+footer .powered-by,
+.login-footer .powered {
+	display: none !important;
+}
+
+/* Login page — hide default ERPNext branding footer */
+.for-login .page-card .page-card-body .login-footer .btn-login-area + p,
+.for-login .powered {
+	display: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Prompt 12: Demo Persona Switcher Bar (System Manager / Demo Admin)
+   ══════════════════════════════════════════════════════════════════════ */
+#oneerp-demo-bar {
+	position: fixed;
+	inset-block-start: 0;
+	inset-inline: 0;
+	block-size: 44px;
+	z-index: 1060;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 0 14px;
+	/* Presenter surface: fixed brand gradient (deliberately not theme-swapped) */
+	background: linear-gradient(90deg, var(--oerp-indigo-950) 0%, var(--oerp-indigo-900) 60%, var(--oerp-indigo-700) 100%);
+	color: var(--oerp-indigo-100);
+	font-family: var(--oerp-font-family);
+	box-shadow: var(--oerp-shadow-3);
+	overflow-x: auto;
+	white-space: nowrap;
+}
+
+#oneerp-demo-bar .demo-bar-title {
+	font-size: var(--oerp-text-xs);
+	font-weight: 800;
+	letter-spacing: var(--oerp-tracking-label);
+	color: var(--oerp-fixed-amber-soft);
+	flex-shrink: 0;
+}
+
+#oneerp-demo-bar .demo-bar-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--oerp-space-sm);
+	flex: 1;
+	justify-content: center;
+}
+
+/* Persona buttons — oerp__filter-chip treatment (design.md §6.11), adapted
+   for the fixed indigo presenter surface via scoped component variables */
+#oneerp-demo-bar .demo-bar-actions button {
+	--oerp-surface: rgb(255 255 255 / 0.08);
+	--oerp-border-strong: rgb(199 210 254 / 0.35);
+	--oerp-text-muted: var(--oerp-indigo-100);
+	--oerp-hover-row: rgb(255 255 255 / 0.22);
+	--oerp-primary: var(--oerp-indigo-200);
+	--oerp-accent-text: var(--oerp-indigo-100);
+	--oerp-focus-ring: 0 0 0 3px rgb(199 210 254 / 0.35);
+	border-radius: var(--oerp-radius-pill);
+	font-size: var(--oerp-text-xs);
+	block-size: 28px;
+	padding-inline: 13px;
+}
+
+#oneerp-demo-bar .demo-bar-actions button:hover {
+	transform: translateY(-1px);
+	border-color: rgb(255 255 255 / 0.65);
+}
+
+#oneerp-demo-bar .demo-bar-actions button.disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+	transform: none;
+	border-style: dashed;
+}
+
+#oneerp-demo-bar .demo-bar-right {
+	display: flex;
+	align-items: center;
+	gap: var(--oerp-space-md);
+	flex-shrink: 0;
+}
+
+#oneerp-demo-bar .demo-bar-user {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--oerp-indigo-200);
+}
+
+#oneerp-demo-bar .demo-bar-close {
+	border: 0;
+	background: transparent;
+	color: var(--oerp-indigo-200);
+	font-size: 13px;
+	cursor: pointer;
+	padding: var(--oerp-space-xs) 6px;
+	border-radius: var(--oerp-radius-sm);
+}
+
+#oneerp-demo-bar .demo-bar-close:hover {
+	background: rgb(255 255 255 / 0.15);
+	color: var(--oerp-on-primary);
+}
+
+/* Push the desk navbar below the fixed demo bar */
+body.oneerp-demo-bar-on .sticky-top {
+	margin-top: 44px;
+	top: 44px;
+}
+
+/* Small screens: let the bar scroll horizontally */
+@media (max-width: 768px) {
+	#oneerp-demo-bar {
+		gap: 8px;
+		padding: 0 8px;
+	}
+
+	#oneerp-demo-bar .demo-bar-user {
+		display: none;
+	}
+}

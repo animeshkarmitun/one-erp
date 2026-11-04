@@ -1,0 +1,100 @@
+[
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Garment Merchandising Manager",
+  "role_name": "Garment Merchandising Manager"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Factory Merchandiser",
+  "role_name": "Factory Merchandiser"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Garment Planning Officer",
+  "role_name": "Garment Planning Officer"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Packing and Finishing Supervisor",
+  "role_name": "Packing and Finishing Supervisor"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Commercial Export Executive",
+  "role_name": "Commercial Export Executive"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Commercial GM",
+  "role_name": "Commercial GM"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "HO Group Procurement Director",
+  "role_name": "HO Group Procurement Director"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "HO Procurement Manager",
+  "role_name": "HO Procurement Manager"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "HO Procurement Officer - Fabric",
+  "role_name": "HO Procurement Officer - Fabric"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "HO Procurement Officer - Trims & Packing",
+  "role_name": "HO Procurement Officer - Trims & Packing"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Factory Store Manager",
+  "role_name": "Factory Store Manager"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Factory Store Keeper",
+  "role_name": "Factory Store Keeper"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Factory QC Inspector",
+  "role_name": "Factory QC Inspector"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Production Floor Supervisor",
+  "role_name": "Production Floor Supervisor"
+ }
+]
