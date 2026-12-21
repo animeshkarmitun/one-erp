@@ -9,6 +9,7 @@
   "material_category",
   "column_break_basic",
   "supplier",
+  "company",
   "approval_status",
   "section_performance",
   "lead_time_days",
@@ -95,6 +96,13 @@
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Remarks"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
   }
  ],
  "index_web_pages_for_search": 1,

@@ -96,5 +96,40 @@
   "is_custom": 1,
   "name": "Production Floor Supervisor",
   "role_name": "Production Floor Supervisor"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Factory GM",
+  "role_name": "Factory GM"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Factory QA Manager",
+  "role_name": "Factory QA Manager"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Final Shipment Inspector",
+  "role_name": "Final Shipment Inspector"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "Dispatch & Gate Security Officer",
+  "role_name": "Dispatch & Gate Security Officer"
+ },
+ {
+  "desk_access": 1,
+  "doctype": "Role",
+  "is_custom": 1,
+  "name": "HO Procurement Officer - General & Industrial",
+  "role_name": "HO Procurement Officer - General & Industrial"
  }
 ]

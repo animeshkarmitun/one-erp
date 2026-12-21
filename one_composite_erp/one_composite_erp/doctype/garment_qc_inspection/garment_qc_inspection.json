@@ -6,21 +6,27 @@
  "engine": "InnoDB",
  "field_order": [
   "inspection_type",
+  "grading_standard",
   "inspection_date",
+  "company",
   "status",
   "column_break_basic",
   "purchase_receipt",
   "purchase_receipt_item",
+  "batch_card_ref",
   "supplier",
   "inspected_by",
   "section_grn_roll",
   "fabric_code",
   "roll_no",
   "shade_lot",
+  "d65_shade_band",
   "column_break_roll",
   "gsm_standard",
   "gsm_actual",
+  "gsm_tolerance_pct",
   "gsm_variance_pct",
+  "gsm_pass",
   "dia_standard",
   "dia_actual_inch",
   "section_4point",
@@ -34,13 +40,32 @@
   "defect_points_4",
   "defect_points_total",
   "score_per_100_sq_yd",
+  "qc_grade",
+  "section_lab",
+  "shrinkage_length_pct",
+  "shrinkage_width_pct",
+  "twisting_spirality_pct",
+  "column_break_lab",
+  "color_fastness_wash",
+  "color_fastness_rubbing",
   "section_aql",
   "aql_sample_size",
   "aql_defects_found",
   "aql_max_allowed",
+  "section_escalation",
+  "sampling_stage",
+  "failure_count",
+  "quarantine_status",
+  "column_break_quarantine",
+  "supplier_email_trail",
+  "return_challan_file",
+  "reinhouse_challan_file",
+  "usage_decision_stock_entry",
   "section_result",
   "verdict",
-  "qc_remarks"
+  "qc_remarks",
+  "section_signoff",
+  "digital_signoffs"
  ],
  "fields": [
   {
@@ -54,6 +79,14 @@
    "reqd": 1
   },
   {
+   "default": "OCML ASTM 4-Point",
+   "fieldname": "grading_standard",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Grading Standard",
+   "options": "OCML ASTM 4-Point\nLegacy (<=28)"
+  },
+  {
    "default": "Today",
    "fieldname": "inspection_date",
    "fieldtype": "Date",
@@ -62,13 +95,20 @@
    "label": "Inspection Date"
   },
   {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
    "default": "Pending",
    "fieldname": "status",
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Pending\nCompleted"
+   "options": "Pending\nCompleted\nEscalated (+10%)\nQuarantined"
   },
   {
    "fieldname": "column_break_basic",
@@ -88,6 +128,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "batch_card_ref",
+   "fieldtype": "Link",
+   "label": "Batch Card (OCML-QR-125)",
+   "options": "Fabric Batch Card"
+  },
+  {
    "fieldname": "supplier",
    "fieldtype": "Link",
    "label": "Supplier / Mill",
@@ -103,7 +149,7 @@
   {
    "fieldname": "section_grn_roll",
    "fieldtype": "Section Break",
-   "label": "GRN Roll Reference"
+   "label": "GRN Roll & Shade Reference"
   },
   {
    "fieldname": "fabric_code",
@@ -124,6 +170,13 @@
    "label": "Shade / Lot #"
   },
   {
+   "fieldname": "d65_shade_band",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "D65 Shade Band",
+   "options": "\nShade A\nShade B\nShade C"
+  },
+  {
    "fieldname": "column_break_roll",
    "fieldtype": "Column Break"
   },
@@ -138,10 +191,23 @@
    "label": "Actual GSM"
   },
   {
+   "default": "5",
+   "fieldname": "gsm_tolerance_pct",
+   "fieldtype": "Float",
+   "label": "GSM Tolerance (+/- %)"
+  },
+  {
    "description": "Auto-computed",
    "fieldname": "gsm_variance_pct",
    "fieldtype": "Float",
    "label": "GSM Variance %",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "gsm_pass",
+   "fieldtype": "Check",
+   "label": "GSM Within Tolerance",
    "read_only": 1
   },
   {
@@ -157,7 +223,7 @@
   {
    "fieldname": "section_4point",
    "fieldtype": "Section Break",
-   "label": "4-Point Fabric System Scoring"
+   "label": "4-Point Fabric System Scoring (OCML ASTM)"
   },
   {
    "fieldname": "roll_length_yd",
@@ -181,7 +247,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Count of +1 point defects (<=3 inch)",
+   "description": "Count of +1 point defects (0-3 inch)",
    "fieldname": "defect_points_1",
    "fieldtype": "Int",
    "label": "+1 Point Defects"
@@ -199,7 +265,7 @@
    "label": "+3 Point Defects"
   },
   {
-   "description": "Count of +4 point defects (>9 inch)",
+   "description": "Count of +4 point defects (>9 inch or hole)",
    "fieldname": "defect_points_4",
    "fieldtype": "Int",
    "label": "+4 Point Defects"
@@ -212,11 +278,59 @@
    "read_only": 1
   },
   {
-   "description": "Auto-computed; PASSED if <= 28",
+   "description": "Auto-computed; OCML: 1-20=A, 21-25=B, >25=Fail",
    "fieldname": "score_per_100_sq_yd",
    "fieldtype": "Float",
    "label": "Score (Points / 100 Sq. Yd)",
    "read_only": 1
+  },
+  {
+   "fieldname": "qc_grade",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "QC Grade",
+   "options": "\nGrade A\nGrade B\nFail",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_lab",
+   "fieldtype": "Section Break",
+   "label": "Lab Tests (Shrinkage, Spirality & Color Fastness)"
+  },
+  {
+   "fieldname": "shrinkage_length_pct",
+   "fieldtype": "Float",
+   "label": "Shrinkage Length %"
+  },
+  {
+   "fieldname": "shrinkage_width_pct",
+   "fieldtype": "Float",
+   "label": "Shrinkage Width %"
+  },
+  {
+   "fieldname": "twisting_spirality_pct",
+   "fieldtype": "Float",
+   "label": "Twisting / Spirality %"
+  },
+  {
+   "fieldname": "column_break_lab",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "color_fastness_wash",
+   "fieldtype": "Select",
+   "label": "Color Fastness (Wash)",
+   "options": "Pending\nPass\nFail"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "color_fastness_rubbing",
+   "fieldtype": "Select",
+   "label": "Color Fastness (Rubbing)",
+   "options": "Pending\nPass\nFail"
   },
   {
    "collapsible": 1,
@@ -240,6 +354,60 @@
    "label": "Max Allowed (AQL)"
   },
   {
+   "fieldname": "section_escalation",
+   "fieldtype": "Section Break",
+   "label": "Escalation & Quarantine Workflow (SOP)"
+  },
+  {
+   "default": "Stage 1: 10%",
+   "fieldname": "sampling_stage",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Sampling Stage",
+   "options": "Stage 1: 10%\nStage 2: +10%\nStage 3: 100% Quarantine"
+  },
+  {
+   "default": "0",
+   "fieldname": "failure_count",
+   "fieldtype": "Int",
+   "label": "Failure Count",
+   "read_only": 1
+  },
+  {
+   "default": "None",
+   "fieldname": "quarantine_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Quarantine Disposition",
+   "options": "None\nQuarantined\nReturn to Mill\nNon-Conforming\nRe-Test Required\nReleased"
+  },
+  {
+   "fieldname": "column_break_quarantine",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier_email_trail",
+   "fieldtype": "Attach",
+   "label": "Supplier Email Trail"
+  },
+  {
+   "fieldname": "return_challan_file",
+   "fieldtype": "Attach",
+   "label": "Return Challan"
+  },
+  {
+   "fieldname": "reinhouse_challan_file",
+   "fieldtype": "Attach",
+   "label": "Re-Inhouse Challan"
+  },
+  {
+   "fieldname": "usage_decision_stock_entry",
+   "fieldtype": "Link",
+   "label": "Usage Decision Transfer",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
    "fieldname": "section_result",
    "fieldtype": "Section Break",
    "label": "QC Result"
@@ -250,18 +418,29 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Verdict",
-   "options": "PASSED\nFAILED",
+   "options": "PASSED\nGRADE B HOLD\nFAILED",
    "read_only": 1
   },
   {
    "fieldname": "qc_remarks",
    "fieldtype": "Small Text",
    "label": "QC Remarks"
+  },
+  {
+   "fieldname": "section_signoff",
+   "fieldtype": "Section Break",
+   "label": "Digital Sign-Offs"
+  },
+  {
+   "fieldname": "digital_signoffs",
+   "fieldtype": "Table",
+   "label": "Sign-Offs",
+   "options": "OneERP Digital Signoff"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-28 22:30:00.000000",
+ "modified": "2026-12-21 14:25:00.000000",
  "modified_by": "Administrator",
  "module": "One Composite ERP",
  "name": "Garment QC Inspection",
@@ -285,6 +464,13 @@
    "read": 1,
    "report": 1,
    "role": "Factory QC Inspector",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Factory QA Manager",
    "write": 1
   },
   {

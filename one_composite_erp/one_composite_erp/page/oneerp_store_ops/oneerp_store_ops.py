@@ -223,11 +223,13 @@ def get_store_ops_data():
 
 
 @frappe.whitelist()
-def receive_goods_from_po(po_name, received_rolls=None):
+def receive_goods_from_po(po_name, received_rolls=None, route_to_qc_hold=False):
     """
     1-screen Receive Modal: create a submitted Purchase Receipt (GRN) for
     the expected PO with roll # / shade lot / actual GSM / dia and a
     scannable barcoded Roll ID per line.
+    When `route_to_qc_hold` is truthy, lands rolls in `Incoming QC Hold`
+    until QC Usage Decision release.
     """
     if isinstance(received_rolls, str):
         received_rolls = json.loads(received_rolls or "[]")
@@ -240,11 +242,19 @@ def receive_goods_from_po(po_name, received_rolls=None):
     if po.docstatus == 2:
         frappe.throw(frappe._("Cannot receive goods against a cancelled PO."))
 
+    from one_composite_erp.setup.store_setup import get_warehouse_by_zone
+
+    target_wh = _fabric_store()
+    if cint(route_to_qc_hold):
+        qc_hold = get_warehouse_by_zone("Incoming QC Hold", company=po.company)
+        if qc_hold:
+            target_wh = qc_hold
+
     grn = frappe.new_doc("Purchase Receipt")
     grn.supplier = po.supplier
     grn.company = po.company
     grn.posting_date = today()
-    grn.set_warehouse = _fabric_store()
+    grn.set_warehouse = target_wh
     grn.currency = po.currency
     grn.conversion_rate = flt(po.conversion_rate) or 1.0
     grn.custom_procurement_category = po.custom_procurement_category
@@ -267,7 +277,7 @@ def receive_goods_from_po(po_name, received_rolls=None):
             "received_qty": flt(roll.get("qty") or 0),
             "uom": po_row.uom,
             "rate": flt(po_row.rate) or 0,
-            "warehouse": _fabric_store(),
+            "warehouse": target_wh,
             "purchase_order": po.name,
             "po_detail": po_row.name,
             "schedule_date": po_row.schedule_date,

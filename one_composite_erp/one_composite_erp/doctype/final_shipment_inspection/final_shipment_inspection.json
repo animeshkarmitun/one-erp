@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "autoname": "format:FSI-.YYYY.-.{#####}",
+ "creation": "2026-12-21 14:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "sales_order",
+  "customer",
+  "inspection_date",
+  "column_break_meta",
+  "inspector",
+  "aql_level",
+  "sample_size",
+  "major_defects",
+  "minor_defects",
+  "max_allowed_defects",
+  "section_result",
+  "verdict",
+  "rectification_note",
+  "rework_warehouse",
+  "evidence_photo",
+  "digital_signoffs"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Buyer / Customer",
+   "options": "Customer"
+  },
+  {
+   "default": "Today",
+   "fieldname": "inspection_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Inspection Date"
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "inspector",
+   "fieldtype": "Link",
+   "label": "Final Inspector",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "default": "2.5",
+   "fieldname": "aql_level",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "AQL Level",
+   "options": "1.0\n1.5\n2.5"
+  },
+  {
+   "default": "0",
+   "fieldname": "sample_size",
+   "fieldtype": "Int",
+   "label": "Sample Size"
+  },
+  {
+   "default": "0",
+   "fieldname": "major_defects",
+   "fieldtype": "Int",
+   "label": "Major Defects"
+  },
+  {
+   "default": "0",
+   "fieldname": "minor_defects",
+   "fieldtype": "Int",
+   "label": "Minor Defects"
+  },
+  {
+   "default": "0",
+   "fieldname": "max_allowed_defects",
+   "fieldtype": "Int",
+   "label": "Max Allowed Defects"
+  },
+  {
+   "fieldname": "section_result",
+   "fieldtype": "Section Break",
+   "label": "Outcome & Rectification Note (FR-7.1)"
+  },
+  {
+   "fieldname": "verdict",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Verdict",
+   "options": "PASSED\nFAILED",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rectification_note",
+   "fieldtype": "Small Text",
+   "label": "Rectification Note (Required on FAIL)"
+  },
+  {
+   "fieldname": "rework_warehouse",
+   "fieldtype": "Link",
+   "label": "Rework Hold Warehouse",
+   "options": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence_photo",
+   "fieldtype": "Attach Image",
+   "label": "Inspection Photo"
+  },
+  {
+   "fieldname": "digital_signoffs",
+   "fieldtype": "Table",
+   "label": "Digital Sign-Offs",
+   "options": "OneERP Digital Signoff"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-21 14:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Final Shipment Inspection",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "submit": 1,
+   "cancel": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Final Shipment Inspector",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Factory QA Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Commercial Export Executive"
+  },
+  {
+   "read": 1,
+   "role": "Dispatch & Gate Security Officer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

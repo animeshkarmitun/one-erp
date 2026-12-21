@@ -10,6 +10,7 @@
   "template_type",
   "section_sync",
   "sync_mode",
+  "company",
   "status",
   "column_break_counts",
   "rows_processed",
@@ -110,6 +111,13 @@
    "fieldtype": "Long Text",
    "label": "Error & Warning Log",
    "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
   }
  ],
  "links": [],

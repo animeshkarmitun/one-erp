@@ -22,7 +22,16 @@ SOURCING_PROCUREMENT_ROLES = [
     "Production Floor Supervisor"
 ]
 
-ALL_ONEERP_ROLES = GARMENT_ROLES + SOURCING_PROCUREMENT_ROLES
+# Phase A: Enterprise 5-Company Gate & SoD roles (Blueprint §3)
+GATE_AND_GROUP_ROLES = [
+    "Factory GM",
+    "Factory QA Manager",
+    "Final Shipment Inspector",
+    "Dispatch & Gate Security Officer",
+    "HO Procurement Officer - General & Industrial",
+]
+
+ALL_ONEERP_ROLES = GARMENT_ROLES + SOURCING_PROCUREMENT_ROLES + GATE_AND_GROUP_ROLES
 
 
 def after_install():
@@ -94,6 +103,7 @@ PROCUREMENT_DOCPERM_ROLES = [
     "HO Procurement Manager",
     "HO Procurement Officer - Fabric",
     "HO Procurement Officer - Trims & Packing",
+    "HO Procurement Officer - General & Industrial",
 ]
 
 PROCUREMENT_DOCPERMS = [

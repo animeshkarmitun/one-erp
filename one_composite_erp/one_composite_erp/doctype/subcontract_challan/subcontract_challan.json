@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "autoname": "format:SC-.YYYY.-.{#####}",
+ "creation": "2026-12-21 14:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "process_type",
+  "vendor",
+  "column_break_meta",
+  "challan_date",
+  "sales_order",
+  "style_code",
+  "transit_warehouse",
+  "section_qty",
+  "sent_qty",
+  "returned_qty",
+  "rejected_qty",
+  "balance_qty",
+  "section_qa",
+  "first_qa_passed",
+  "second_qa_status",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Print / Embroidery (P/E)",
+   "fieldname": "process_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Process Type",
+   "options": "Print / Embroidery (P/E)\nWashing / Dyeing\nJob-Work Other"
+  },
+  {
+   "fieldname": "vendor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Subcontract Vendor",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "challan_date",
+   "fieldtype": "Date",
+   "label": "Challan Date"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "style_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Style Code"
+  },
+  {
+   "fieldname": "transit_warehouse",
+   "fieldtype": "Link",
+   "label": "Transit Warehouse",
+   "options": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_qty",
+   "fieldtype": "Section Break",
+   "label": "Sent vs Returned Tracking"
+  },
+  {
+   "default": "0",
+   "fieldname": "sent_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Sent Qty",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "returned_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Returned Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "rejected_qty",
+   "fieldtype": "Float",
+   "label": "Rejected Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "balance_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Balance Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_qa",
+   "fieldtype": "Section Break",
+   "label": "Double QA Gate (FR-4.2)"
+  },
+  {
+   "default": "0",
+   "fieldname": "first_qa_passed",
+   "fieldtype": "Check",
+   "label": "1st QA Check Passed (Before Send)"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "second_qa_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "2nd QA Check (Upon Return)",
+   "options": "Pending\nPassed\nFailed"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-21 14:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Subcontract Challan",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "submit": 1,
+   "cancel": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Factory Store Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Production Floor Supervisor",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Factory QC Inspector",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

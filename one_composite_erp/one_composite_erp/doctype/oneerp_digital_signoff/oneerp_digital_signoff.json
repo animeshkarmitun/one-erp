@@ -1,0 +1,78 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 14:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "step_code",
+  "required_role",
+  "decision",
+  "signed_by",
+  "signed_at",
+  "ip_address",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "step_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Gate / Step",
+   "reqd": 1
+  },
+  {
+   "fieldname": "required_role",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Required Role"
+  },
+  {
+   "default": "Approved",
+   "fieldname": "decision",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Decision",
+   "options": "Approved\nRejected\nConcession Approved\nOverride",
+   "reqd": 1
+  },
+  {
+   "fieldname": "signed_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Signed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "signed_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Signed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ip_address",
+   "fieldtype": "Data",
+   "label": "IP Address",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks (EN/BN)"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-21 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "OneERP Digital Signoff",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

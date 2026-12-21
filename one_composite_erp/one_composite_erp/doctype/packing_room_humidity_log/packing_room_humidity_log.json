@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "autoname": "format:HUM-.YYYY.-.{#####}",
+ "creation": "2026-12-21 14:35:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "zone",
+  "recorded_at",
+  "column_break_meta",
+  "humidity_pct",
+  "dwell_hours",
+  "status_action",
+  "recorded_by",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Packing Room",
+   "fieldname": "zone",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Zone",
+   "options": "Packing Room\nDehumidifying Room",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "recorded_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Recorded At"
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "humidity_pct",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Humidity (RH %)",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "dwell_hours",
+   "fieldtype": "Float",
+   "label": "Dehumidify Dwell (Hours)"
+  },
+  {
+   "fieldname": "status_action",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "SOP Gate Action",
+   "options": "OK for Packing\nHold - Move to Dehumidifying Room\nDehumidifying Active (<45%)\nDehumidifying In Progress\nReleased for Packing (<60%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recorded_by",
+   "fieldtype": "Link",
+   "label": "Recorded By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks (EN/BN)"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-21 14:35:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Packing Room Humidity Log",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Packing and Finishing Supervisor",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Factory QA Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Factory QC Inspector"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

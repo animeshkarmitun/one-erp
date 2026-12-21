@@ -36,7 +36,12 @@ fixtures = [
                 "Factory Store Manager",
                 "Factory Store Keeper",
                 "Factory QC Inspector",
-                "Production Floor Supervisor"
+                "Production Floor Supervisor",
+                "Factory GM",
+                "Factory QA Manager",
+                "Final Shipment Inspector",
+                "Dispatch & Gate Security Officer",
+                "HO Procurement Officer - General & Industrial"
             ]]
         ]
     }
@@ -46,6 +51,7 @@ fixtures = [
 after_install = "one_composite_erp.setup.install.after_install"
 after_migrate = [
     "one_composite_erp.setup.install.setup_roles",
+    "one_composite_erp.setup.company_setup.setup_one_group_companies",
     "one_composite_erp.setup.install.setup_procurement_docperms",
     "one_composite_erp.setup.install.seed_buyer_approved_supplier_matrix",
     "one_composite_erp.setup.install.restrict_desk_workspaces",
@@ -64,7 +70,7 @@ app_logo_url = "/assets/one_composite_erp/images/oneerp-logo.svg"
 
 # Global JS & CSS (white-label interceptor)
 # Tokens + components (design.md P0) load before whitelabel so branding keeps last word.
-app_include_js = ["/assets/one_composite_erp/js/oneerp_whitelabel.js", "/assets/one_composite_erp/js/oneerp_home_redirect.js", "/assets/one_composite_erp/js/oneerp_charts.js"]
+app_include_js = ["/assets/one_composite_erp/js/oneerp_whitelabel.js", "/assets/one_composite_erp/js/oneerp_home_redirect.js", "/assets/one_composite_erp/js/oneerp_charts.js", "/assets/one_composite_erp/js/oneerp_camera_upload.js"]
 app_include_css = [
 	"/assets/one_composite_erp/css/oneerp-tokens.css",
 	"/assets/one_composite_erp/css/oneerp-components.css",
@@ -110,6 +116,13 @@ doc_events = {
         "before_save": "one_composite_erp.one_composite_erp.utils.audit_logger.handle_before_save",
         "on_update": "one_composite_erp.one_composite_erp.utils.audit_logger.handle_on_update",
         "on_trash": "one_composite_erp.one_composite_erp.utils.audit_logger.handle_on_trash"
+    },
+    "Stock Entry": {
+        "validate": "one_composite_erp.one_composite_erp.overrides.stock_entry.validate"
+    },
+    "Delivery Note": {
+        "validate": "one_composite_erp.one_composite_erp.overrides.delivery_note.validate",
+        "before_submit": "one_composite_erp.one_composite_erp.overrides.delivery_note.before_submit"
     }
 }
 

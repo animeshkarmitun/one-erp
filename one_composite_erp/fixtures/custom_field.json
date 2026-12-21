@@ -2002,5 +2002,289 @@
   "insert_after": "custom_actual_dia_inch",
   "module": "One Composite ERP",
   "name": "Stock Entry Detail-custom_barcoded_roll_id"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Company-custom_entity_short_code",
+  "dt": "Company",
+  "fieldname": "custom_entity_short_code",
+  "fieldtype": "Data",
+  "label": "Entity Short Code",
+  "insert_after": "abbr"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Company-custom_display_name",
+  "dt": "Company",
+  "fieldname": "custom_display_name",
+  "fieldtype": "Data",
+  "label": "Display Name",
+  "insert_after": "custom_entity_short_code"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Company-custom_industry_profile",
+  "dt": "Company",
+  "fieldname": "custom_industry_profile",
+  "fieldtype": "Select",
+  "label": "OneERP Industry Profile",
+  "options": "Knit Composite\nSpinning\nDenim\nApparel Stitching\nPrecast & Industrial",
+  "insert_after": "custom_display_name"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Warehouse-custom_warehouse_zone_type",
+  "dt": "Warehouse",
+  "fieldname": "custom_warehouse_zone_type",
+  "fieldtype": "Select",
+  "label": "Warehouse Zone Type",
+  "options": "Available Input\nIncoming QC Hold\nQuarantine\nNon-Conforming\nCustomer Consignment\nDehumidifying Hold\nSubcontract Transit\nFinished Goods\nRework Hold\nStock Lot\nLeftover",
+  "insert_after": "warehouse_type"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Warehouse-custom_is_hold_warehouse",
+  "dt": "Warehouse",
+  "fieldname": "custom_is_hold_warehouse",
+  "fieldtype": "Check",
+  "label": "Is Hold / Blocked Zone",
+  "insert_after": "custom_warehouse_zone_type"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Sales Order-custom_order_classification",
+  "dt": "Sales Order",
+  "fieldname": "custom_order_classification",
+  "fieldtype": "Select",
+  "label": "Order Classification",
+  "options": "BUYER\nSUB",
+  "default": "BUYER",
+  "insert_after": "custom_season"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Material Request-custom_overcut_buffer_pct",
+  "dt": "Material Request",
+  "fieldname": "custom_overcut_buffer_pct",
+  "fieldtype": "Float",
+  "label": "Overcut Buffer %",
+  "default": "0",
+  "insert_after": "custom_source_type"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Material Request-custom_fabric_booking_ref",
+  "dt": "Material Request",
+  "fieldname": "custom_fabric_booking_ref",
+  "fieldtype": "Data",
+  "label": "Fabric Booking Ref (OCML-QR-178)",
+  "insert_after": "custom_overcut_buffer_pct"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Purchase Receipt Item-custom_shade_band",
+  "dt": "Purchase Receipt Item",
+  "fieldname": "custom_shade_band",
+  "fieldtype": "Select",
+  "label": "D65 Shade Band",
+  "options": "\nShade A\nShade B\nShade C",
+  "insert_after": "custom_barcoded_roll_id"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Purchase Receipt Item-custom_qc_grade",
+  "dt": "Purchase Receipt Item",
+  "fieldname": "custom_qc_grade",
+  "fieldtype": "Select",
+  "label": "QC Grade",
+  "options": "Uninspected\nGrade A\nGrade B\nRejected",
+  "default": "Uninspected",
+  "insert_after": "custom_shade_band"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Purchase Receipt Item-custom_batch_card_ref",
+  "dt": "Purchase Receipt Item",
+  "fieldname": "custom_batch_card_ref",
+  "fieldtype": "Data",
+  "label": "Batch Card Ref (OCML-QR-125)",
+  "insert_after": "custom_qc_grade"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Stock Entry Detail-custom_shade_band",
+  "dt": "Stock Entry Detail",
+  "fieldname": "custom_shade_band",
+  "fieldtype": "Select",
+  "label": "D65 Shade Band",
+  "options": "\nShade A\nShade B\nShade C",
+  "insert_after": "custom_barcoded_roll_id"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Stock Entry Detail-custom_qc_grade",
+  "dt": "Stock Entry Detail",
+  "fieldname": "custom_qc_grade",
+  "fieldtype": "Select",
+  "label": "QC Grade",
+  "options": "Uninspected\nGrade A\nGrade B\nRejected",
+  "default": "Uninspected",
+  "insert_after": "custom_shade_band"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Stock Entry Detail-custom_batch_card_ref",
+  "dt": "Stock Entry Detail",
+  "fieldname": "custom_batch_card_ref",
+  "fieldtype": "Data",
+  "label": "Batch Card Ref (OCML-QR-125)",
+  "insert_after": "custom_qc_grade"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Packing Slip-custom_polybag_airholes_verified",
+  "dt": "Packing Slip",
+  "fieldname": "custom_polybag_airholes_verified",
+  "fieldtype": "Check",
+  "label": "Polybag 4-5 Air Holes Verified",
+  "insert_after": "gross_weight_pkg"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Packing Slip-custom_team_size_breakdown",
+  "dt": "Packing Slip",
+  "fieldname": "custom_team_size_breakdown",
+  "fieldtype": "Small Text",
+  "label": "Team / Color / Size Breakdown",
+  "insert_after": "custom_polybag_airholes_verified"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Packing Slip-custom_humidity_log_ref",
+  "dt": "Packing Slip",
+  "fieldname": "custom_humidity_log_ref",
+  "fieldtype": "Data",
+  "label": "Humidity Log Ref",
+  "insert_after": "custom_team_size_breakdown"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_distribution_channel",
+  "dt": "Delivery Note",
+  "fieldname": "custom_distribution_channel",
+  "fieldtype": "Select",
+  "label": "Distribution Channel",
+  "options": "\nExport Shipment\nInter-Company Delivery\nSubcontract Return\nStock Lot Showroom Sale\nLeftover Local Sale",
+  "insert_after": "po_no"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_final_inspection_ref",
+  "dt": "Delivery Note",
+  "fieldname": "custom_final_inspection_ref",
+  "fieldtype": "Data",
+  "label": "Final Inspection Ref",
+  "insert_after": "custom_distribution_channel"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_vehicle_no",
+  "dt": "Delivery Note",
+  "fieldname": "custom_vehicle_no",
+  "fieldtype": "Data",
+  "label": "Vehicle / Truck No",
+  "insert_after": "custom_final_inspection_ref"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_driver_name",
+  "dt": "Delivery Note",
+  "fieldname": "custom_driver_name",
+  "fieldtype": "Data",
+  "label": "Driver Name",
+  "insert_after": "custom_vehicle_no"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_driver_phone",
+  "dt": "Delivery Note",
+  "fieldname": "custom_driver_phone",
+  "fieldtype": "Data",
+  "label": "Driver Phone",
+  "insert_after": "custom_driver_name"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_container_no",
+  "dt": "Delivery Note",
+  "fieldname": "custom_container_no",
+  "fieldtype": "Data",
+  "label": "Container No",
+  "insert_after": "custom_driver_phone"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_seal_no",
+  "dt": "Delivery Note",
+  "fieldname": "custom_seal_no",
+  "fieldtype": "Data",
+  "label": "Seal No",
+  "insert_after": "custom_container_no"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_weather_condition",
+  "dt": "Delivery Note",
+  "fieldname": "custom_weather_condition",
+  "fieldtype": "Select",
+  "label": "Weather Condition",
+  "options": "Dry\nRain",
+  "default": "Dry",
+  "insert_after": "custom_seal_no"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_is_covered_truck",
+  "dt": "Delivery Note",
+  "fieldname": "custom_is_covered_truck",
+  "fieldtype": "Check",
+  "label": "Covered Truck Verified",
+  "insert_after": "custom_weather_condition"
+ },
+ {
+  "doctype": "Custom Field",
+  "module": "One Composite ERP",
+  "name": "Delivery Note-custom_loading_photo",
+  "dt": "Delivery Note",
+  "fieldname": "custom_loading_photo",
+  "fieldtype": "Attach Image",
+  "label": "Loading / Seal Photo",
+  "insert_after": "custom_is_covered_truck"
  }
 ]

@@ -226,13 +226,11 @@ class TestOneERPExecutiveDashboard(FrappeTestCase):
         self.assertEqual(top["supplier"], "ONE")  # highest star rating 4.8
         self.assertAlmostEqual(top["star_rating"], 4.8)
 
-        # ---- Entity demo scaling ----
-        group_value = data["kpis"]["open_pos"]["value_bdt"]
+        # ---- Real 5-Company DB Context (no fake multipliers) ----
         spinning = get_executive_dashboard(entity="one_spinning")
-        self.assertAlmostEqual(
-            spinning["kpis"]["open_pos"]["value_bdt"], round(group_value * 0.32, 2), delta=2
-        )
-        self.assertFalse(spinning["entity"]["real"])
+        self.assertTrue(spinning["entity"]["real"])
+        self.assertEqual(len(spinning["entities"]), 6)
+        self.assertGreaterEqual(spinning["kpis"]["open_pos"]["value_bdt"], 0.0)
 
     def test_one_click_approve_and_reject(self):
         """Approve submits the PO; Reject keeps draft + comment + audit."""

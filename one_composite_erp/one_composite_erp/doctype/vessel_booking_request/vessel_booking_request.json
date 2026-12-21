@@ -7,6 +7,7 @@
  "field_order": [
   "naming_series",
   "booking_date",
+  "company",
   "vendor_name",
   "vendor_contact_details",
   "vendor_email",
@@ -183,6 +184,13 @@
    "label": "Total CBM",
    "precision": "2",
    "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
   }
  ],
  "links": [],

@@ -1,0 +1,198 @@
+{
+ "actions": [],
+ "autoname": "format:FBC-.YYYY.-.{#####}",
+ "creation": "2026-12-21 14:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "lot_no",
+  "fabric_code",
+  "fabric_booking_ref",
+  "column_break_meta",
+  "batch_date",
+  "source_type",
+  "grey_dia",
+  "finished_dia",
+  "section_weights",
+  "roll_count",
+  "grey_weight_kg",
+  "finished_weight_kg",
+  "weight_loss_pct",
+  "swatch_photo",
+  "target_qc_hold_warehouse",
+  "section_rolls",
+  "rolls",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lot_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Lot No.",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fabric_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Fabric Code",
+   "options": "Fabric Master",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fabric_booking_ref",
+   "fieldtype": "Link",
+   "label": "Fabric Booking Ref (OCML-QR-178)",
+   "options": "Fabric Booking Sheet"
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "batch_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Batch Date"
+  },
+  {
+   "default": "In-House Mill",
+   "fieldname": "source_type",
+   "fieldtype": "Select",
+   "label": "Source Type",
+   "options": "In-House Mill\nLocal Supplier\nImport (LC)"
+  },
+  {
+   "fieldname": "grey_dia",
+   "fieldtype": "Data",
+   "label": "Grey Dia"
+  },
+  {
+   "fieldname": "finished_dia",
+   "fieldtype": "Data",
+   "label": "Finished Dia"
+  },
+  {
+   "fieldname": "section_weights",
+   "fieldtype": "Section Break",
+   "label": "Weights & Swatch Photo (OCML-QR-125)"
+  },
+  {
+   "default": "0",
+   "fieldname": "roll_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "No. of Rolls",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "grey_weight_kg",
+   "fieldtype": "Float",
+   "label": "Grey Weight (Kg)"
+  },
+  {
+   "default": "0",
+   "fieldname": "finished_weight_kg",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Finished Weight (Kg)"
+  },
+  {
+   "default": "0",
+   "fieldname": "weight_loss_pct",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Weight Loss %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "swatch_photo",
+   "fieldtype": "Attach Image",
+   "label": "Swatch Photo"
+  },
+  {
+   "fieldname": "target_qc_hold_warehouse",
+   "fieldtype": "Link",
+   "label": "Target Incoming QC Hold",
+   "options": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_rolls",
+   "fieldtype": "Section Break",
+   "label": "Roll Details"
+  },
+  {
+   "fieldname": "rolls",
+   "fieldtype": "Table",
+   "label": "Rolls",
+   "options": "Fabric Batch Roll Item"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-21 14:20:00.000000",
+ "modified_by": "Administrator",
+ "module": "One Composite ERP",
+ "name": "Fabric Batch Card",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "submit": 1,
+   "cancel": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Factory Store Manager",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Factory Store Keeper",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Factory QC Inspector"
+  },
+  {
+   "read": 1,
+   "role": "Factory QA Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -25,15 +25,17 @@ from one_composite_erp.one_composite_erp.overrides.purchase_order import (
 )
 from one_composite_erp.one_composite_erp.utils.audit_logger import log_audit_entry
 
-# Entity Context switcher: One Composite Mills carries the real ERP data,
-# the other One Group entities scale metrics for the executive demo story.
-ENTITIES = [
-    {"key": "one_composite", "label": "One Composite Mills", "scale": 1.0, "real": True},
-    {"key": "one_spinning", "label": "One Spinning", "scale": 0.32, "real": False},
-    {"key": "one_denim", "label": "One Denim", "scale": 0.18, "real": False},
-    {"key": "one_stitch", "label": "One Stitch", "scale": 0.11, "real": False},
-    {"key": "all", "label": "All One Group", "scale": 1.0, "real": True},
-]
+# Entity Context switcher: wired to real One Group subsidiary companies
+# (zero fake multipliers — honest DB reads per Company).
+def _get_entities():
+    from one_composite_erp.setup.company_setup import get_one_group_entities
+    return get_one_group_entities(include_all=True)
+
+
+def _company_for_entity(entity):
+    from one_composite_erp.setup.company_setup import get_company_for_key
+    return get_company_for_key(entity)
+
 
 ETA_RISK_BUFFER_DAYS = 21
 
@@ -46,10 +48,11 @@ SPEND_BUCKETS = [
 
 
 def _scale_for(entity):
-    for e in ENTITIES:
+    entities = _get_entities()
+    for e in entities:
         if e["key"] == (entity or ""):
             return e
-    return ENTITIES[-1]
+    return entities[-1]
 
 
 def _format_bdt(amount):
@@ -66,12 +69,15 @@ def _format_usd(amount_bdt):
     return f"$ {flt(amount_bdt) / USD_TO_BDT:,.0f}"
 
 
-def _fetch_pos():
+def _fetch_pos(company=None):
+    filters = {"docstatus": ["<", 2]}
+    if company:
+        filters["company"] = company
     return frappe.get_all(
         "Purchase Order",
-        filters={"docstatus": ["<", 2]},
+        filters=filters,
         fields=[
-            "name", "supplier", "custom_supplier_pi_no", "custom_buyer_customer",
+            "name", "company", "supplier", "custom_supplier_pi_no", "custom_buyer_customer",
             "custom_source_type", "custom_procurement_category", "currency",
             "grand_total", "base_grand_total", "custom_fabric_eta",
             "custom_approval_tier", "transaction_date", "docstatus",
@@ -94,11 +100,13 @@ def _eta_risk(po, ex_fty_dates):
 
 @frappe.whitelist()
 def get_executive_dashboard(entity=None):
-    """One-call payload for the Executive Dashboard page."""
+    """One-call payload for the Executive Dashboard page (5 real One Group companies)."""
+    entities = _get_entities()
     entity_cfg = _scale_for(entity)
-    scale = entity_cfg["scale"]
+    target_company = entity_cfg.get("company") if entity_cfg.get("key") != "all" else None
+    scale = 1.0
 
-    pos = _fetch_pos()
+    pos = _fetch_pos(company=target_company)
     po_ex_fty = {}
     if pos:
         for it in frappe.get_all(
@@ -185,8 +193,13 @@ def get_executive_dashboard(entity=None):
     )
 
     return {
-        "entity": {"key": entity_cfg["key"], "label": entity_cfg["label"], "real": entity_cfg["real"]},
-        "entities": ENTITIES,
+        "entity": {
+            "key": entity_cfg["key"],
+            "label": entity_cfg["label"],
+            "real": True,
+            "company": target_company,
+        },
+        "entities": entities,
         "kpis": {
             "open_pos": {
                 "count": len(open_pos),

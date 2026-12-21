@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, today
 
 class TestGarmentWeeklyCutoffAllocation(FrappeTestCase):
     def test_sales_order_garment_calculations(self):
@@ -31,17 +32,18 @@ class TestGarmentWeeklyCutoffAllocation(FrappeTestCase):
             else:
                 frappe.db.set_value("Item", item_code, "is_stock_item", 0)
 
-        # Create Sales Order
+        # Create Sales Order (use future date relative to today so test never rots)
+        future_date = add_days(today(), 30)
         so = frappe.new_doc("Sales Order")
         so.customer = cust_name
-        so.delivery_date = "2026-11-27"
+        so.delivery_date = future_date
         so.custom_season = "SP27"
         so.custom_factory_unit = "ONE - Unit 1"
         so.append("items", {
             "item_code": "TEST-FD30",
             "qty": 1000,
             "rate": 5.0,
-            "delivery_date": "2026-11-27",
+            "delivery_date": future_date,
             "custom_shipped_qty": 200,
             "custom_fabric_mill": "ONE"
         })
@@ -49,7 +51,7 @@ class TestGarmentWeeklyCutoffAllocation(FrappeTestCase):
             "item_code": "TEST-FF1L",
             "qty": 2000,
             "rate": 6.5,
-            "delivery_date": "2026-11-27",
+            "delivery_date": future_date,
             "custom_shipped_qty": 500,
             "custom_fabric_mill": "FAFA"
         })
