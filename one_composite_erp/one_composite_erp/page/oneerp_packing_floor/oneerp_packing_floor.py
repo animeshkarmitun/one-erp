@@ -63,6 +63,21 @@ def get_packing_floor_data():
             "urgent": bool(balance > 0 and days_left is not None and days_left <= 10),
         })
 
+    def _latest_rh(zone):
+        recs = frappe.get_all(
+            "Packing Room Humidity Log",
+            filters={"zone": zone},
+            fields=["name", "humidity_pct", "dwell_hours", "status_action", "recorded_at"],
+            order_by="recorded_at desc, creation desc",
+            limit=1,
+        )
+        return recs[0] if recs else None
+
+    humidity = {
+        "packing_room": _latest_rh("Packing Room"),
+        "dehumidifying_room": _latest_rh("Dehumidifying Room"),
+    }
+
     awaiting = [p for p in plan if p["balance"] > 0]
     return {
         "kpis": {
@@ -71,5 +86,24 @@ def get_packing_floor_data():
             "pcs_packed": round(max(sum(p["packed"] for p in plan), 0), 0),
             "urgent_10d": len([p for p in awaiting if p["days_to_ex_fty"] is not None and p["days_to_ex_fty"] <= 10]),
         },
+        "humidity": humidity,
         "rows": awaiting[:200],
+    }
+
+
+@frappe.whitelist()
+def log_packing_humidity(zone, humidity_pct, dwell_hours=0, remarks=""):
+    """Quick tablet log entry into Packing Room Humidity Log (FR-6.3)."""
+    doc = frappe.new_doc("Packing Room Humidity Log")
+    doc.company = frappe.defaults.get_global_default("company")
+    doc.zone = zone or "Packing Room"
+    doc.humidity_pct = frappe.utils.flt(humidity_pct)
+    doc.dwell_hours = frappe.utils.flt(dwell_hours)
+    doc.remarks = remarks or ""
+    doc.insert(ignore_permissions=True)
+    return {
+        "name": doc.name,
+        "zone": doc.zone,
+        "humidity_pct": doc.humidity_pct,
+        "status_action": doc.status_action,
     }

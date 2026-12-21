@@ -14,12 +14,23 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 	// SPA never leaks dark tokens to other screens on route change.
 	// Tokens cascade: every oerp__ component inside flips automatically.
 
+	page.add_inner_button(__('Log Hourly RH'), function () {
+		open_rh_dialog();
+	}, 'humidity');
 	page.add_inner_button(__('Refresh'), function () {
 		load_data();
 	}, 'refresh');
 
 	$(wrapper).find('.layout-main-section').append(`
-		<div class="oerp-theme--dark" style="font-family: var(--oerp-font-family);">
+		<div class="oerp-theme--dark" style="font-family: var(--oerp-font-family); background: var(--oerp-canvas); color: var(--oerp-text); padding: 18px 20px 32px; border-radius: var(--oerp-radius-lg);">
+			<div id="opf-humidity-bar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--oerp-surface);border:1px solid var(--oerp-border);border-radius:var(--oerp-radius-md);padding:12px 16px;margin-bottom:16px;">
+				<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+					<strong style="font-size:13px;">💧 Moisture SOP Gate</strong>
+					<span id="opf-rh-packing" class="oerp__status-pill oerp__status-pill--neutral">Packing Room: —</span>
+					<span id="opf-rh-dehum" class="oerp__status-pill oerp__status-pill--neutral">Dehumidifying: —</span>
+				</div>
+				<button type="button" class="btn btn-primary btn-sm" id="opf-log-rh-btn">+ Log Hourly RH</button>
+			</div>
 			<div class="oerp__kpi-grid">
 				<div class="oerp__kpi-card oerp__kpi-card--info">
 					<div class="oerp__kpi-card__label">Lines Awaiting Packing</div>
@@ -70,6 +81,57 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 		return `<span class="oerp__countdown ${mod}"><span class="oerp__countdown__value">${days}</span><span class="oerp__countdown__unit">d</span></span>`;
 	}
 
+	function render_humidity(h) {
+		h = h || {};
+		var p = h.packing_room;
+		if (p) {
+			var ok = Number(p.humidity_pct) <= 65;
+			$('#opf-rh-packing')
+				.attr('class', 'oerp__status-pill ' + (ok ? 'oerp__status-pill--ok' : 'oerp__status-pill--risk'))
+				.text('Packing Room: ' + p.humidity_pct + '% RH · ' + (ok ? 'OK (≤65%)' : 'HOLD → Dehumidify'));
+		}
+		var d = h.dehumidifying_room;
+		if (d) {
+			var active = Number(d.humidity_pct) < 45;
+			$('#opf-rh-dehum')
+				.attr('class', 'oerp__status-pill ' + (active ? 'oerp__status-pill--info' : 'oerp__status-pill--warn'))
+				.text('Dehumidifying: ' + d.humidity_pct + '% RH · ' + d.status_action);
+		}
+	}
+
+	function open_rh_dialog() {
+		var dlg = new frappe.ui.Dialog({
+			title: __('Log Hourly Humidity (FR-6.3 SOP)'),
+			fields: [
+				{ fieldname: 'zone', fieldtype: 'Select', label: 'Zone', options: 'Packing Room\nDehumidifying Room', default: 'Packing Room', reqd: 1 },
+				{ fieldname: 'humidity_pct', fieldtype: 'Float', label: 'Humidity (RH %)', reqd: 1 },
+				{ fieldname: 'dwell_hours', fieldtype: 'Float', label: 'Dehumidify Dwell Hours', default: 0 },
+				{ fieldname: 'remarks', fieldtype: 'Small Text', label: 'Remarks (EN/BN)' },
+			],
+			primary_action_label: __('Save Reading'),
+			primary_action: function (vals) {
+				frappe.call({
+					method: 'one_composite_erp.one_composite_erp.page.oneerp_packing_floor.oneerp_packing_floor.log_packing_humidity',
+					args: vals,
+					freeze: true,
+					callback: function (r) {
+						if (r.message) {
+							frappe.show_alert({
+								message: __('RH {0}% logged — {1}', [r.message.humidity_pct, r.message.status_action]),
+								indicator: r.message.status_action.indexOf('Hold') >= 0 ? 'red' : 'green',
+							});
+							dlg.hide();
+							load_data();
+						}
+					},
+				});
+			},
+		});
+		dlg.show();
+	}
+
+	$(wrapper).on('click', '#opf-log-rh-btn', open_rh_dialog);
+
 	function load_data() {
 		frappe.call({
 			method: 'one_composite_erp.one_composite_erp.page.oneerp_packing_floor.oneerp_packing_floor.get_packing_floor_data',
@@ -77,6 +139,7 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 			freeze_message: __('Loading Packing Floor...'),
 			callback: function (r) {
 				if (!r.message) return;
+				render_humidity(r.message.humidity);
 				var k = r.message.kpis || {};
 				$('#opf-lines').text(k.lines_awaiting || 0);
 				$('#opf-awaiting').text((k.pcs_awaiting || 0).toLocaleString('en-US'));
