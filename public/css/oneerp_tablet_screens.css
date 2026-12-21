@@ -7,8 +7,12 @@
    ====================================================================== */
 
 .tab-wrapper {
-	padding: 14px 4px 40px;
+	background: var(--oerp-canvas);
+	color: var(--oerp-text);
+	border-radius: var(--oerp-radius-lg);
+	padding: 18px 20px 40px;
 	font-family: var(--oerp-font-family);
+	min-block-size: calc(100vh - 140px);
 }
 
 /* ---------- Language toggle ---------- */
@@ -389,7 +393,56 @@
 }
 
 .qc-stat-chip.pass { background: var(--oerp-ok-bg); color: var(--oerp-ok-fg); }
+.qc-stat-chip.warn { background: var(--oerp-warn-bg); color: var(--oerp-warn-fg); }
 .qc-stat-chip.fail { background: var(--oerp-risk-bg); color: var(--oerp-risk-fg); }
+.qc-stat-chip.info { background: var(--oerp-info-bg); color: var(--oerp-info-fg); }
+
+.qc-gauge-wrap { margin-block-start: var(--oerp-space-sm); }
+.qc-gauge-bar {
+	height: 10px;
+	border-radius: var(--oerp-radius-pill);
+	background: linear-gradient(90deg, var(--oerp-ok-fg) 0% 50%, var(--oerp-warn-fg) 50% 62.5%, var(--oerp-risk-fg) 62.5% 100%);
+	position: relative;
+	overflow: visible;
+}
+.qc-gauge-marker {
+	position: absolute;
+	top: -4px;
+	width: 4px;
+	height: 18px;
+	border-radius: 2px;
+	background: #ffffff;
+	box-shadow: 0 0 0 2px #0b1120;
+	transform: translateX(-50%);
+	transition: left var(--oerp-dur-fast) ease;
+}
+.qc-gauge-legend {
+	display: flex;
+	justify-content: space-between;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--oerp-text-muted);
+	margin-block-start: 6px;
+}
+
+.qc-shade-group { display: flex; gap: var(--oerp-space-xs); }
+.qc-shade-btn {
+	flex: 1;
+	min-block-size: 38px;
+	border: 1px solid var(--oerp-border-strong);
+	border-radius: var(--oerp-radius-sm);
+	background: var(--oerp-surface-sunken);
+	color: var(--oerp-text-muted);
+	font-weight: 800;
+	font-size: var(--oerp-text-xs);
+	cursor: pointer;
+}
+.qc-shade-btn.active {
+	background: var(--oerp-primary);
+	border-color: var(--oerp-primary);
+	color: #ffffff;
+}
+.qc-result-row.qc-grade-b-row { background: var(--oerp-warn-bg); color: var(--oerp-warn-fg); border: 1px solid var(--oerp-warn-fg); }
 
 .qc-pending-row {
 	display: flex;

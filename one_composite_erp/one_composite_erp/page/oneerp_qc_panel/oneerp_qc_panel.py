@@ -77,20 +77,25 @@ def get_qc_panel_data():
         filters={"inspection_date": today()},
         fields=[
             "name", "inspection_type", "fabric_code", "roll_no", "verdict",
+            "qc_grade", "sampling_stage", "d65_shade_band", "quarantine_status",
             "score_per_100_sq_yd", "defect_points_total", "gsm_variance_pct", "supplier",
         ],
         order_by="creation desc",
-        limit=20,
+        limit=30,
     )
     passed = sum(1 for r in results if r.verdict == "PASSED")
+    grade_b = sum(1 for r in results if r.verdict == "GRADE B HOLD")
     failed = sum(1 for r in results if r.verdict == "FAILED")
+    quarantined = sum(1 for r in results if r.quarantine_status == "Quarantined")
 
     return {
         "pending_inspections": pending,
         "today_results": results,
         "today": {
             "passed": passed,
+            "grade_b": grade_b,
             "failed": failed,
+            "quarantined": quarantined,
             "total": len(results),
         },
     }
@@ -108,9 +113,11 @@ def submit_qc_inspection(inspection=None):
 
     fields = {
         "inspection_type", "purchase_receipt", "purchase_receipt_item", "supplier",
-        "fabric_code", "roll_no", "shade_lot", "gsm_standard", "gsm_actual",
+        "fabric_code", "roll_no", "shade_lot", "d65_shade_band",
+        "gsm_standard", "gsm_actual", "gsm_tolerance_pct",
         "dia_standard", "dia_actual_inch", "roll_length_yd", "roll_width_inch",
         "defect_points_1", "defect_points_2", "defect_points_3", "defect_points_4",
+        "color_fastness_wash", "color_fastness_rubbing",
         "aql_sample_size", "aql_defects_found", "aql_max_allowed", "qc_remarks",
     }
     payload = {k: inspection.get(k) for k in fields if inspection.get(k) is not None}

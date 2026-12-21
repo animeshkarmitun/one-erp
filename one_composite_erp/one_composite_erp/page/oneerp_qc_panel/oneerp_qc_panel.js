@@ -28,8 +28,10 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 			</div>
 
 			<div class="qc-stats">
-				<div class="qc-stat-chip pass" id="qc-pass">✅ PASSED: 0</div>
-				<div class="qc-stat-chip fail" id="qc-fail">🔴 FAILED: 0</div>
+				<div class="qc-stat-chip pass" id="qc-pass">✅ Grade A: 0</div>
+				<div class="qc-stat-chip warn" id="qc-grade-b">⚠️ Grade B Hold: 0</div>
+				<div class="qc-stat-chip fail" id="qc-fail">🔴 Failed: 0</div>
+				<div class="qc-stat-chip info" id="qc-quarantined">🔒 Quarantined: 0</div>
 			</div>
 
 			<div class="tab-panel-title" data-en="Pending GRN Inspections (4-Point Fabric System)" data-bn="পেন্ডিং GRN ইন্সপেকশন (৪-পয়েন্ট সিস্টেম)">Pending GRN Inspections (4-Point Fabric System)</div>
@@ -70,8 +72,11 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 	}
 
 	function render_all() {
-		$('#qc-pass').text('✅ ' + t('PASSED', 'পাস') + ': ' + state.data.today.passed);
-		$('#qc-fail').text('🔴 ' + t('FAILED', 'ফেইল') + ': ' + state.data.today.failed);
+		var todayStats = state.data.today || {};
+		$('#qc-pass').text('✅ ' + t('Grade A', 'গ্রেড A') + ': ' + (todayStats.passed || 0));
+		$('#qc-grade-b').text('⚠️ ' + t('Grade B Hold', 'গ্রেড B হোল্ড') + ': ' + (todayStats.grade_b || 0));
+		$('#qc-fail').text('🔴 ' + t('Failed', 'ফেইল') + ': ' + (todayStats.failed || 0));
+		$('#qc-quarantined').text('🔒 ' + t('Quarantined', 'কোয়ারেন্টাইন') + ': ' + (todayStats.quarantined || 0));
 
 		var pending = state.data.pending_inspections || [];
 		var html = pending.map(function (p) {
@@ -89,11 +94,12 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 
 		var results = state.data.today_results || [];
 		var rhtml = results.map(function (q) {
-			var cls = q.verdict === 'PASSED' ? 'qc-passed' : 'qc-failed-row';
+			var cls = q.verdict === 'PASSED' ? 'qc-passed' : (q.verdict === 'GRADE B HOLD' ? 'qc-grade-b-row' : 'qc-failed-row');
+			var label = q.verdict === 'PASSED' ? '✅ GRADE A' : (q.verdict === 'GRADE B HOLD' ? '⚠️ GRADE B HOLD' : '🔴 FAILED');
 			return '<div class="qc-result-row ' + cls + '">' +
-				'<span class="qc-verdict">' + (q.verdict === 'PASSED' ? '✅ PASSED' : '🔴 FAILED') + '</span>' +
+				'<span class="qc-verdict">' + label + '</span>' +
 				'<strong>' + esc(q.fabric_code || '') + '</strong>' +
-				'<span>' + esc(q.roll_no || '') + '</span>' +
+				'<span>' + esc(q.roll_no || '') + (q.d65_shade_band ? ' · ' + esc(q.d65_shade_band) : '') + '</span>' +
 				'<span class="qc-score">' + (q.score_per_100_sq_yd || 0) + ' ' + esc(t('pts/100sqyd', 'পয়েন্ট/১০০ বর্গগজ')) + '</span>' +
 				'</div>';
 		}).join('');
@@ -126,10 +132,22 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 				<button class="qc-point-btn pts4" data-pts="4">+4 <span class="pt-desc">>9"</span><span class="pt-count" id="cnt-4">0</span></button>
 			</div>
 
+			<div class="qc-calc-title">${esc(t('D65 Shade Band', 'D65 শেড ব্যান্ড'))}</div>
+			<div class="qc-shade-group" id="qc-shade-group">
+				<button type="button" class="qc-shade-btn active" data-shade="Shade A">Shade A</button>
+				<button type="button" class="qc-shade-btn" data-shade="Shade B">Shade B</button>
+				<button type="button" class="qc-shade-btn" data-shade="Shade C">Shade C</button>
+			</div>
+
 			<div class="qc-live-score">
 				<div><strong>${esc(t('Total Points', 'মোট পয়েন্ট'))}: <span id="live-total">0</span></strong></div>
 				<div>${esc(t('Score', 'স্কোর'))}: <span id="live-score">0.00</span> ${esc(t('pts/100 sq yd', 'পয়েন্ট/১০০ বর্গগজ'))}</div>
 				<div>${esc(t('Verdict', 'রায়'))}: <span id="live-verdict">—</span></div>
+				<div class="qc-gauge-wrap" style="width:100%;">
+					<div class="qc-gauge-bar"><div class="qc-gauge-marker" id="qc-gauge-marker" style="left:0%;"></div></div>
+					<div class="qc-gauge-legend"><span>0–20 Grade A</span><span>21–25 Grade B</span><span>&gt;25 Fail</span></div>
+				</div>
+				<div id="live-gsm-badge" style="width:100%;font-size:12px;font-weight:700;color:#4ade80;">GSM ±5%: OK</div>
 			</div>
 
 			<div class="roll-grid" style="margin-top:12px">
@@ -146,16 +164,41 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 		).addClass('open');
 		$('#tab-backdrop').addClass('open');
 
+		var selectedShade = 'Shade A';
+		$('#tab-drawer').off('click', '.qc-shade-btn').on('click', '.qc-shade-btn', function () {
+			selectedShade = $(this).attr('data-shade');
+			$('.qc-shade-btn').removeClass('active');
+			$(this).addClass('active');
+		});
+
 		function live_update() {
 			var total = score.p1 * 1 + score.p2 * 2 + score.p3 * 3 + score.p4 * 4;
 			var length = Number($('#qc-length').val()) || 0;
 			var width = Number($('#qc-width').val()) || 0;
 			var area = length * width / 36;
 			var sc = area > 0 ? (total / area * 100) : 0;
+			var gsmStd = Number($('#qc-gsm-std').val()) || 0;
+			var gsmAct = Number($('#qc-gsm').val()) || 0;
+			var gsmVar = gsmStd > 0 ? ((gsmAct - gsmStd) / gsmStd * 100) : 0;
+			var gsmOk = Math.abs(gsmVar) <= 5;
 			$('#live-total').text(total);
 			$('#live-score').text(sc.toFixed(2));
-			var verdict = sc <= 28 ? 'PASSED ✅' : 'FAILED 🔴';
-			$('#live-verdict').text(verdict).css('color', sc <= 28 ? '#059669' : '#dc2626');
+			$('#qc-gauge-marker').css('left', Math.min((sc / 40) * 100, 100) + '%');
+			$('#live-gsm-badge')
+				.text('GSM ±5%: ' + gsmVar.toFixed(1) + '% ' + (gsmOk ? 'PASS' : 'OUT OF TOLERANCE'))
+				.css('color', gsmOk ? '#4ade80' : '#f87171');
+			var verdict, color;
+			if (!gsmOk || sc > 25) {
+				verdict = 'FAILED 🔴';
+				color = '#f87171';
+			} else if (sc > 20) {
+				verdict = 'GRADE B HOLD ⚠️';
+				color = '#fbbf24';
+			} else {
+				verdict = 'GRADE A ✅';
+				color = '#4ade80';
+			}
+			$('#live-verdict').text(verdict).css('color', color);
 		}
 
 		$('#tab-drawer').off('click', '.qc-point-btn').on('click', '.qc-point-btn', function () {
@@ -164,7 +207,7 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 			$('#cnt-' + pts).text(score['p' + pts]);
 			live_update();
 		});
-		$('#qc-length, #qc-width').on('change input', live_update);
+		$('#qc-length, #qc-width, #qc-gsm, #qc-gsm-std').on('change input', live_update);
 
 		$('#qc-submit').off('click').on('click', function () {
 			var payload = {
@@ -175,8 +218,10 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 				fabric_code: p.fabric_code,
 				roll_no: p.roll_no,
 				shade_lot: p.shade_lot,
+				d65_shade_band: selectedShade,
 				gsm_standard: Number($('#qc-gsm-std').val()) || null,
 				gsm_actual: Number($('#qc-gsm').val()) || null,
+				gsm_tolerance_pct: 5,
 				dia_standard: p.finish_dia || '',
 				roll_length_yd: Number($('#qc-length').val()) || 0,
 				roll_width_inch: Number($('#qc-width').val()) || 0,
