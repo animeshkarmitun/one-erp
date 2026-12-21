@@ -11,7 +11,7 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 
 	frappe.require('/assets/one_composite_erp/css/oneerp_tablet_screens.css');
 
-	var state = { data: null, lang: 'en' };
+	var state = { data: null, lang: 'en', resultFilter: 'all', search: '' };
 	try { state.lang = localStorage.getItem('oneerp_lang') || 'en'; } catch (e) {}
 
 	function t(en, bn) { return state.lang === 'bn' ? bn : en; }
@@ -38,6 +38,15 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 			<div id="qc-pending"></div>
 
 			<div class="tab-panel-title" data-en="Today's QC Results" data-bn="আজকের কিউসি ফলাফল">Today's QC Results</div>
+			<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+				<input type="search" id="qc-search" placeholder="Search Fabric, Roll #, Shade..." style="flex:1;min-width:190px;max-width:340px;background:var(--oerp-surface);color:var(--oerp-text);border:1px solid var(--oerp-border-strong);border-radius:var(--oerp-radius-sm);padding:7px 12px;font-size:13px;">
+				<div id="qc-filter-chips" style="display:flex;gap:6px;flex-wrap:wrap;">
+					<button type="button" class="oerp__filter-chip oerp__filter-chip--active" data-verdict="all">All</button>
+					<button type="button" class="oerp__filter-chip" data-verdict="PASSED">Grade A</button>
+					<button type="button" class="oerp__filter-chip" data-verdict="GRADE B HOLD">Grade B</button>
+					<button type="button" class="oerp__filter-chip" data-verdict="FAILED">Failed</button>
+				</div>
+			</div>
 			<div id="qc-results"></div>
 		</div>
 
@@ -92,7 +101,13 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 		}).join('');
 		$('#qc-pending').html(html || '<div class="tab-empty">' + esc(t('No pending GRN inspections. 🎉', 'কোনো পেন্ডিং GRN ইন্সপেকশন নেই। 🎉')) + '</div>');
 
-		var results = state.data.today_results || [];
+		var allResults = state.data.today_results || [];
+		var qStr = (state.search || '').trim().toLowerCase();
+		var results = allResults.filter(function (q) {
+			if (state.resultFilter !== 'all' && q.verdict !== state.resultFilter) return false;
+			if (!qStr) return true;
+			return [q.fabric_code, q.roll_no, q.d65_shade_band, q.supplier, q.verdict].join(' ').toLowerCase().indexOf(qStr) >= 0;
+		});
 		var rhtml = results.map(function (q) {
 			var cls = q.verdict === 'PASSED' ? 'qc-passed' : (q.verdict === 'GRADE B HOLD' ? 'qc-grade-b-row' : 'qc-failed-row');
 			var label = q.verdict === 'PASSED' ? '✅ GRADE A' : (q.verdict === 'GRADE B HOLD' ? '⚠️ GRADE B HOLD' : '🔴 FAILED');
@@ -262,6 +277,17 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 			return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
 		});
 	}
+
+	$(wrapper).on('input', '#qc-search', function () {
+		state.search = $(this).val() || '';
+		if (state.data) render_all();
+	});
+	$(wrapper).on('click', '#qc-filter-chips .oerp__filter-chip', function () {
+		state.resultFilter = $(this).attr('data-verdict') || 'all';
+		$('#qc-filter-chips .oerp__filter-chip').removeClass('oerp__filter-chip--active');
+		$(this).addClass('oerp__filter-chip--active');
+		if (state.data) render_all();
+	});
 
 	apply_lang();
 	load_data();

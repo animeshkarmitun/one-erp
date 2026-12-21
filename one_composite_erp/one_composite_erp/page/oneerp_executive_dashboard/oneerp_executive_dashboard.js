@@ -11,7 +11,7 @@ frappe.pages['oneerp-executive-dashboard'].on_page_load = function (wrapper) {
 
 	frappe.require('/assets/one_composite_erp/css/oneerp_executive_dashboard.css');
 
-	var state = { entity: 'all', data: null };
+	var state = { entity: 'all', data: null, aprQuery: '', aprTier: 'all' };
 
 	/* ---------------- Actions ---------------- */
 	page.add_button(__('Open Procurement Cockpit'), function () {
@@ -56,9 +56,19 @@ frappe.pages['oneerp-executive-dashboard'].on_page_load = function (wrapper) {
 						<div class="oed-note" id="oed-entity-note"></div>
 					</div>
 				</div>
-				<div class="oerp__panel">
+				<div class="oerp__panel" style="min-width:0;">
 					<div class="oerp__panel__title">1-Click Pending Approvals Queue</div>
-					<div class="oerp__panel__body" id="oed-approvals"></div>
+					<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 16px 10px;">
+						<input type="search" id="oed-apr-search" placeholder="Search PO #, Supplier, PI #, Buyer..." style="flex:1;min-width:170px;border:1px solid var(--oerp-border);border-radius:var(--oerp-radius-sm);padding:5px 10px;font-size:12.5px;">
+						<select id="oed-apr-tier" style="border:1px solid var(--oerp-border);border-radius:var(--oerp-radius-sm);padding:5px 8px;font-size:12.5px;background:var(--oerp-surface);">
+							<option value="all">All Tiers</option>
+							<option value="tier 1">Tier 1</option>
+							<option value="tier 2">Tier 2</option>
+							<option value="tier 3">Tier 3</option>
+							<option value="tier 4">Tier 4</option>
+						</select>
+					</div>
+					<div class="oerp__panel__body" id="oed-approvals" style="overflow-x:auto;"></div>
 				</div>
 			</div>
 
@@ -153,37 +163,54 @@ frappe.pages['oneerp-executive-dashboard'].on_page_load = function (wrapper) {
 	}
 
 	function render_approvals() {
-		var rows = state.data.pending_approvals || [];
+		var allRows = state.data.pending_approvals || [];
+		var q = (state.aprQuery || '').trim().toLowerCase();
+		var rows = allRows.filter(function (p) {
+			if (state.aprTier !== 'all' && !(p.tier || '').toLowerCase().includes(state.aprTier)) return false;
+			if (!q) return true;
+			return [p.po, p.supplier, p.pi_no, p.buyer, p.tier].join(' ').toLowerCase().indexOf(q) >= 0;
+		});
 		if (!rows.length) {
-			$('#oed-approvals').html('<div class="oerp__empty"><span class="oerp__empty__icon">🎉</span>No POs pending your approval.</div>');
+			$('#oed-approvals').html('<div class="oerp__empty"><span class="oerp__empty__icon">🎉</span>' + (allRows.length ? 'No matching POs.' : 'No POs pending your approval.') + '</div>');
 			return;
 		}
 		var html = `
-			<table class="oerp__data-table oerp__data-table--zebra">
+			<div style="overflow-x:auto;">
+			<table class="oerp__data-table oerp__data-table--zebra" style="min-width:560px;">
 				<thead>
-					<tr><th>PO</th><th>Supplier</th><th>PI #</th><th>Buyer</th><th class="oerp__data-table__cell--num">Amount</th><th>Tier</th><th></th></tr>
+					<tr><th>PO</th><th>Supplier</th><th>PI #</th><th>Buyer</th><th class="oerp__data-table__cell--num">Amount</th><th>Tier</th><th>Action</th></tr>
 				</thead>
 				<tbody>` + rows.map(function (p) {
 			var tier_key = (p.tier || '').toLowerCase().includes('tier 1') ? 'risk'
 				: (p.tier || '').toLowerCase().includes('tier 2') ? 'warn' : 'info';
 			return `
 					<tr data-po="${esc(p.po)}">
-						<td class="oerp__data-table__cell--strong">${esc(p.po)}</td>
-						<td>${esc(p.supplier)}</td>
-						<td>${esc(p.pi_no || '—')}</td>
+						<td class="oerp__data-table__cell--strong" style="white-space:nowrap;">${esc(p.po)}</td>
+						<td style="white-space:nowrap;">${esc(p.supplier)}</td>
+						<td style="white-space:nowrap;">${esc(p.pi_no || '—')}</td>
 						<td>${esc(p.buyer || '—')}</td>
-						<td class="oerp__data-table__cell--num oerp__data-table__cell--strong">${esc(p.amount_display)}<br><span class="oerp__kpi-card__sub" style="margin:0">${esc(p.amount_usd)}</span></td>
-						<td><span class="oerp__status-pill oerp__status-pill--${tier_key}">${esc((p.tier || '').split(' (')[0])}</span></td>
-						<td class="oed-apr-actions" style="white-space:nowrap">
-							<button class="oerp__btn oerp__btn--primary" data-action="approve" style="min-block-size:28px;padding-inline:10px">✅</button>
-							<button class="oerp__btn oerp__btn--danger" data-action="reject" style="min-block-size:28px;padding-inline:10px">❌</button>
+						<td class="oerp__data-table__cell--num oerp__data-table__cell--strong" style="white-space:nowrap;">${esc(p.amount_display)}<br><span class="oerp__kpi-card__sub" style="margin:0">${esc(p.amount_usd)}</span></td>
+						<td style="white-space:nowrap;"><span class="oerp__status-pill oerp__status-pill--${tier_key}">${esc((p.tier || '').split(' (')[0])}</span></td>
+						<td class="oed-apr-actions" style="white-space:nowrap;">
+							<button class="oerp__btn oerp__btn--primary" data-action="approve" style="min-block-size:28px;padding-inline:10px" title="Approve">✅</button>
+							<button class="oerp__btn oerp__btn--danger" data-action="reject" style="min-block-size:28px;padding-inline:10px" title="Reject">❌</button>
 						</td>
 					</tr>`;
 		}).join('') + `
 				</tbody>
-			</table>`;
+			</table>
+			</div>`;
 		$('#oed-approvals').html(html);
 	}
+
+	$(wrapper).on('input', '#oed-apr-search', function () {
+		state.aprQuery = $(this).val() || '';
+		render_approvals();
+	});
+	$(wrapper).on('change', '#oed-apr-tier', function () {
+		state.aprTier = $(this).val() || 'all';
+		render_approvals();
+	});
 
 	$('#oed-approvals').on('click', '.oed-apr-actions button', function () {
 		var $row = $(this).closest('tr');

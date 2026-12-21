@@ -29,7 +29,7 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 					<span id="opf-rh-packing" class="oerp__status-pill oerp__status-pill--neutral">Packing Room: —</span>
 					<span id="opf-rh-dehum" class="oerp__status-pill oerp__status-pill--neutral">Dehumidifying: —</span>
 				</div>
-				<button type="button" class="btn btn-primary btn-sm" id="opf-log-rh-btn">+ Log Hourly RH</button>
+				<button type="button" id="opf-log-rh-btn" style="background:var(--oerp-primary);color:#ffffff;border:0;border-radius:var(--oerp-radius-sm);padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;">+ Log Hourly RH</button>
 			</div>
 			<div class="oerp__kpi-grid">
 				<div class="oerp__kpi-card oerp__kpi-card--info">
@@ -53,6 +53,15 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 					<div class="oerp__kpi-card__sub">lines still open</div>
 				</div>
 			</div>
+			<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 10px;">
+				<input type="search" id="opf-search" placeholder="Search Bulk #, HBI PO, Style, Buyer, Merchandiser..." style="flex:1;min-width:220px;max-width:380px;background:var(--oerp-surface);color:var(--oerp-text);border:1px solid var(--oerp-border-strong);border-radius:var(--oerp-radius-sm);padding:7px 12px;font-size:13px;">
+				<div style="display:flex;gap:6px;flex-wrap:wrap;" id="opf-filter-chips">
+					<button type="button" class="oerp__filter-chip oerp__filter-chip--active" data-filter="all">All</button>
+					<button type="button" class="oerp__filter-chip" data-filter="urgent">Urgent ≤10d</button>
+					<button type="button" class="oerp__filter-chip" data-filter="overdue">Overdue</button>
+				</div>
+			</div>
+			<div style="overflow-x:auto;">
 			<table class="oerp__data-table">
 				<thead>
 					<tr>
@@ -65,6 +74,7 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 				</thead>
 				<tbody id="opf-tbody"></tbody>
 			</table>
+			</div>
 		</div>
 	`);
 
@@ -132,6 +142,45 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 
 	$(wrapper).on('click', '#opf-log-rh-btn', open_rh_dialog);
 
+	var opfState = { rows: [], filter: 'all', query: '' };
+
+	function render_rows() {
+		var q = (opfState.query || '').trim().toLowerCase();
+		var filtered = (opfState.rows || []).filter(function (p) {
+			if (opfState.filter === 'urgent' && !(p.days_to_ex_fty != null && p.days_to_ex_fty <= 10 && p.days_to_ex_fty >= 0)) return false;
+			if (opfState.filter === 'overdue' && !(p.days_to_ex_fty != null && p.days_to_ex_fty < 0)) return false;
+			if (!q) return true;
+			var hay = [p.bulk_no, p.hbi_po, p.style_5digit, p.customer, p.merchandiser, p.ex_fty].join(' ').toLowerCase();
+			return hay.indexOf(q) >= 0;
+		});
+		var html = filtered.map(function (p) {
+			return `<tr>
+				<td style="white-space:nowrap;">${esc(p.bulk_no)}</td>
+				<td style="white-space:nowrap;">${esc(p.hbi_po) || '—'}</td>
+				<td class="oerp__data-table__cell--strong" style="white-space:nowrap;">${esc(p.style_5digit)}</td>
+				<td>${esc(p.customer)}</td>
+				<td>${esc(p.merchandiser)}</td>
+				<td class="oerp__data-table__cell--num">${(p.confirmed || 0).toLocaleString('en-US')}</td>
+				<td class="oerp__data-table__cell--num">${(p.packed || 0).toLocaleString('en-US')}</td>
+				<td class="oerp__data-table__cell--num oerp__data-table__cell--strong">${(p.balance || 0).toLocaleString('en-US')}</td>
+				<td style="white-space:nowrap;">${esc(p.ex_fty || '—')}</td>
+				<td style="white-space:nowrap;">${clock(p.days_to_ex_fty)}</td>
+			</tr>`;
+		}).join('');
+		$('#opf-tbody').html(html || '<tr><td colspan="10"><div class="oerp__empty"><span class="oerp__empty__icon">🔍</span>No matching packing lines.</div></td></tr>');
+	}
+
+	$(wrapper).on('input', '#opf-search', function () {
+		opfState.query = $(this).val() || '';
+		render_rows();
+	});
+	$(wrapper).on('click', '#opf-filter-chips .oerp__filter-chip', function () {
+		opfState.filter = $(this).attr('data-filter') || 'all';
+		$('#opf-filter-chips .oerp__filter-chip').removeClass('oerp__filter-chip--active');
+		$(this).addClass('oerp__filter-chip--active');
+		render_rows();
+	});
+
 	function load_data() {
 		frappe.call({
 			method: 'one_composite_erp.one_composite_erp.page.oneerp_packing_floor.oneerp_packing_floor.get_packing_floor_data',
@@ -146,22 +195,8 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 				$('#opf-packed').text((k.pcs_packed || 0).toLocaleString('en-US'));
 				$('#opf-urgent').text(k.urgent_10d || 0);
 
-				var rows = r.message.rows || [];
-				var html = rows.map(function (p) {
-					return `<tr>
-						<td>${esc(p.bulk_no)}</td>
-						<td>${esc(p.hbi_po) || '—'}</td>
-						<td class="oerp__data-table__cell--strong">${esc(p.style_5digit)}</td>
-						<td>${esc(p.customer)}</td>
-						<td>${esc(p.merchandiser)}</td>
-						<td class="oerp__data-table__cell--num">${(p.confirmed || 0).toLocaleString('en-US')}</td>
-						<td class="oerp__data-table__cell--num">${(p.packed || 0).toLocaleString('en-US')}</td>
-						<td class="oerp__data-table__cell--num oerp__data-table__cell--strong">${(p.balance || 0).toLocaleString('en-US')}</td>
-						<td>${esc(p.ex_fty || '—')}</td>
-						<td>${clock(p.days_to_ex_fty)}</td>
-					</tr>`;
-				}).join('');
-				$('#opf-tbody').html(html || '<tr><td colspan="10"><div class="oerp__empty"><span class="oerp__empty__icon">🎉</span>No open packing lines. All caught up.</div></td></tr>');
+				opfState.rows = r.message.rows || [];
+				render_rows();
 			}
 		});
 	}
