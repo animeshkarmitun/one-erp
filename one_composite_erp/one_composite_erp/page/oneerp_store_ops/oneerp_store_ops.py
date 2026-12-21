@@ -27,10 +27,12 @@ def _fabric_store():
 
 def _store_tabs():
     return [
-        {"key": "fabric", "label": "Fabric Store", "label_bn": "ফ্যাব্রিক স্টোর"},
-        {"key": "trims", "label": "Trims Store", "label_bn": "ট্রিমস স্টোর"},
-        {"key": "packing", "label": "Packing Store", "label_bn": "প্যাকিং স্টোর"},
-        {"key": "finished_goods", "label": "Finished Goods", "label_bn": "ফিনিশড গুডস"},
+        {"key": "fabric", "label": "Fabric Store", "label_bn": "ফ্যাব্রিক স্টোর", "locked": False},
+        {"key": "trims", "label": "Trims Store", "label_bn": "ট্রিমস স্টোর", "locked": False},
+        {"key": "packing", "label": "Packing Store", "label_bn": "প্যাকিং স্টোর", "locked": False},
+        {"key": "finished_goods", "label": "Finished Goods", "label_bn": "ফিনিশড গুডস", "locked": False},
+        {"key": "qc_hold", "label": "🔒 Incoming QC Hold", "label_bn": "🔒 ইনকামিং কিউসি হোল্ড", "locked": True},
+        {"key": "quarantine", "label": "🔒 Quarantine Room", "label_bn": "🔒 কোয়ারেন্টাইন রুম", "locked": True},
     ]
 
 

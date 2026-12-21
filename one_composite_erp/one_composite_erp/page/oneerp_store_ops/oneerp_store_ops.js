@@ -182,13 +182,31 @@ frappe.pages['oneerp-store-ops'].on_page_load = function (wrapper) {
 				'<div><label>' + esc(t('Shade / Lot #', 'শেড / লট #')) + '</label><input type="text" class="form-control roll-shade" value="SH-' + String(idx + 1).padStart(3, '0') + '"></div>' +
 				'<div><label>' + esc(t('Actual GSM', 'প্রকৃত জিএসএম')) + '</label><input type="number" class="form-control roll-gsm" value="' + (i.gsm || 145) + '"></div>' +
 				'<div><label>' + esc(t('Actual Dia (inch)', 'প্রকৃত ডায়া (ইঞ্চি)')) + '</label><input type="number" class="form-control roll-dia" step="0.5" value="59"></div>' +
+				'<div><label>' + esc(t('D65 Shade Band', 'D65 শেড ব্যান্ড')) + '</label><select class="form-control roll-shade-band"><option>Shade A</option><option>Shade B</option><option>Shade C</option></select></div>' +
 				'</div></div>';
 		}).join('');
-		var html = '<div class="drawer-note">' + esc(t('Fill roll details then generate barcoded GRN labels.', 'রোলের বিবরণ পূরণ করে বারকোডেড GRN লেবেল তৈরি করুন।')) + '</div>' + rows +
+		var html = '<div class="drawer-note">' + esc(t('Fill roll details then generate barcoded GRN labels.', 'রোলের বিবরণ পূরণ করে বারকোডেড GRN লেবেল তৈরি করুন।')) + '</div>' +
+			'<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;font-weight:700;color:var(--oerp-warn-fg);background:var(--oerp-warn-bg);padding:8px 12px;border-radius:8px;cursor:pointer;">' +
+			'<input type="checkbox" id="roll-route-qc-hold" checked> ' +
+			esc(t('Route to Incoming QC Hold (Required by SOP)', 'ইনকামিং কিউসি হোল্ডে পাঠান (SOP অনুযায়ী বাধ্যতামূলক)')) + '</label>' +
+			rows +
+			'<button type="button" class="btn btn-default btn-block" id="roll-camera-btn" style="margin-top:8px;">📷 ' +
+			esc(t('Attach Swatch Photo (Camera)', 'সোয়াচ ছবি তুলুন (ক্যামেরা)')) + '</button>' +
+			'<div id="roll-photo-status" style="font-size:12px;color:var(--oerp-ok-fg);margin-top:6px;"></div>' +
 			'<button class="btn btn-primary btn-block" id="roll-receive-btn" style="margin-top:14px;">' +
-			esc(t('✅ Generate Roll Barcode & Receive to Store', '✅ রোল বারকোড তৈরি করে স্টোরে গ্রহণ করুন')) + '</button>';
+			esc(t('✅ Generate Roll Barcode & Receive', '✅ রোল বারকোড তৈরি করে গ্রহণ করুন')) + '</button>';
 
 		open_drawer(t('📥 Receive') + ' — ' + po_name, html);
+
+		$('#roll-camera-btn').off('click').on('click', function () {
+			if (window.oneerp && window.oneerp.captureAndUploadPhoto) {
+				window.oneerp.captureAndUploadPhoto({
+					onSuccess: function (url) {
+						$('#roll-photo-status').text('✅ ' + t('Swatch uploaded: ', 'সোয়াচ আপলোড হয়েছে: ') + url);
+					}
+				});
+			}
+		});
 
 		$('#roll-receive-btn').off('click').on('click', function () {
 			var rolls = [];
@@ -202,9 +220,10 @@ frappe.pages['oneerp-store-ops'].on_page_load = function (wrapper) {
 					actual_dia_inch: Number($(this).find('.roll-dia').val()) || null,
 				});
 			});
+			var route_qc = $('#roll-route-qc-hold').is(':checked') ? 1 : 0;
 			frappe.call({
 				method: 'one_composite_erp.one_composite_erp.page.oneerp_store_ops.oneerp_store_ops.receive_goods_from_po',
-				args: { po_name: po_name, received_rolls: JSON.stringify(rolls) },
+				args: { po_name: po_name, received_rolls: JSON.stringify(rolls), route_to_qc_hold: route_qc },
 				freeze: true,
 			}).then(function (r) {
 				show_barcode_labels(r.message);
