@@ -17,13 +17,71 @@ from frappe.utils import cint
 
 no_cache = True
 
+def _entity_svg(body):
+    """Monochrome 14px stroke icon (Feather/Lucide style) for entity pills."""
+    return (
+        '<svg class="entity-svg" viewBox="0 0 24 24" width="13" height="13" '
+        'fill="none" stroke="currentColor" stroke-width="1.8" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + body
+        + "</svg>"
+    )
+
+
 ONE_GROUP_ENTITIES = [
-    {"icon": "\U0001F3ED", "name": "One Composite"},
-    {"icon": "\U0001F9F5", "name": "One Spinning"},
-    {"icon": "\U0001F456", "name": "One Denim"},
-    {"icon": "\u2702\uFE0F", "name": "One Stitch"},
-    {"icon": "\U0001F3D7\uFE0F", "name": "Precast"},
-    {"icon": "\U0001F3E2", "name": "Head Office (Dhaka)"},
+    {
+        "name": "One Composite",
+        "svg": _entity_svg(
+            '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 '
+            '0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/>'
+            '<path d="M7 18h1"/>'
+        ),
+    },
+    {
+        "name": "One Spinning",
+        "svg": _entity_svg(
+            '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 '
+            '2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 '
+            '2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>'
+            '<path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 '
+            '2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>'
+        ),
+    },
+    {
+        "name": "One Denim",
+        "svg": _entity_svg(
+            '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 '
+            '2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 '
+            '2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'
+        ),
+    },
+    {
+        "name": "One Stitch",
+        "svg": _entity_svg(
+            '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>'
+            '<line x1="20" y1="4" x2="8.12" y2="15.88"/>'
+            '<line x1="14.47" y1="14.48" x2="20" y2="20"/>'
+            '<line x1="8.12" y1="8.12" x2="12" y2="12"/>'
+        ),
+    },
+    {
+        "name": "Precast",
+        "svg": _entity_svg(
+            '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" '
+            'width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'
+            '<rect x="3" y="14" width="7" height="7"/>'
+        ),
+    },
+    {
+        "name": "Head Office (Dhaka)",
+        "svg": _entity_svg(
+            '<rect x="4" y="2" width="16" height="20" rx="2"/>'
+            '<path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M12 6h.01"/>'
+            '<path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M12 10h.01"/>'
+            '<path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/>'
+            '<path d="M16 14h.01"/>'
+        ),
+    },
 ]
 
 

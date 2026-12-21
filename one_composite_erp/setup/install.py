@@ -86,6 +86,58 @@ def setup_roles():
     frappe.db.commit()
 
 
+# Prompt 13 fix: the custom HO Procurement roles had no doctype permissions, so
+# cockpit write-flows (1-Click PO conversion, drawer edits) failed on Item /
+# Material Request / Purchase Order access. Granted the job-appropriate set as
+# Custom DocPerms (idempotent, re-applied on migrate alongside workspace fixes).
+PROCUREMENT_DOCPERM_ROLES = [
+    "HO Procurement Manager",
+    "HO Procurement Officer - Fabric",
+    "HO Procurement Officer - Trims & Packing",
+]
+
+PROCUREMENT_DOCPERMS = [
+    # doctype: {permission: value}
+    ("Item", {"read": 1, "select": 1}),
+    ("Material Request", {"read": 1, "write": 1, "select": 1}),
+    ("Purchase Order", {"read": 1, "write": 1, "create": 1, "select": 1,
+                        "submit": 1, "cancel": 1}),
+    # PO validation reads supplier-account details (party.get_party_account)
+    ("Account", {"read": 1, "select": 1}),
+    # stock fabric POs need warehouse context
+    ("Warehouse", {"read": 1, "select": 1}),
+    ("UOM", {"read": 1, "select": 1}),
+    ("Company", {"read": 1, "select": 1}),
+    # PO form save fetches supplier master + related party data
+    ("Supplier", {"read": 1, "select": 1}),
+    ("Address", {"read": 1, "select": 1}),
+    ("Contact", {"read": 1, "select": 1}),
+    ("Price List", {"read": 1, "select": 1}),
+]
+
+
+def setup_procurement_docperms():
+    """Ensure Custom DocPerm rows for the HO Procurement roles exist."""
+    created = []
+    for role in PROCUREMENT_DOCPERM_ROLES:
+        if not frappe.db.exists("Role", role):
+            continue
+        for doctype, perms in PROCUREMENT_DOCPERMS:
+            if frappe.db.exists("Custom DocPerm", {"parent": doctype, "role": role}):
+                continue
+            frappe.get_doc({
+                "doctype": "Custom DocPerm",
+                "parent": doctype,
+                "parenttype": "DocType",
+                "parentfield": "permissions",
+                "role": role,
+                **perms,
+            }).insert(ignore_permissions=True)
+            created.append(f"{role} -> {doctype}")
+    frappe.db.commit()
+    print("PROCUREMENT_DOCPERMS_CREATED:", created)
+
+
 # Prompt 13: Buyer Approved Supplier Matrix seed (mill scorecards from the
 # Head Office sourcing Excel data: FAFA / UDT / Marbtex / ONE / YKK)
 SUPPLIER_MATRIX_SEEDS = [

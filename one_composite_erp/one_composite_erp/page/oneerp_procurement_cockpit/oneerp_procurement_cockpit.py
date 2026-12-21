@@ -59,6 +59,13 @@ def _stage_column(stage):
     return PIPELINE_TO_COLUMN.get(stage or "", "draft")
 
 
+def _mill_matches(card_mill, mill):
+    """Mill filter match: FAFA / UDT / ONE / MARBTEX / KCTEX tokens."""
+    if not mill or mill == "all":
+        return True
+    return (card_mill or "").strip().upper() == mill.strip().upper()
+
+
 def _build_po_cards(category_value=None):
     """All active POs with rolled-up item totals for Kanban + Gantt."""
     po_filters = {"docstatus": ["<", 2]}
@@ -140,11 +147,12 @@ def _build_po_cards(category_value=None):
     return cards
 
 
-def _requisitions_awaiting_po(category_value=None):
+def _requisitions_awaiting_po(category_value=None, mill=None):
     """Pending Material Request lines that have no matching PO line yet."""
     mr_filters = {"docstatus": 0, "material_request_type": "Purchase"}
     if category_value:
         mr_filters["custom_procurement_category"] = category_value
+        # mill filter note: mill lives on the linked Sales Order Item, applied below
 
     mr_lines = frappe.get_all(
         "Material Request Item",
@@ -183,6 +191,16 @@ def _requisitions_awaiting_po(category_value=None):
     }
 
     pending = []
+    # Mill filter resolution: mill token lives on the linked Sales Order Item
+    soi_names = [l.custom_sales_order_item for l in mr_lines if l.custom_sales_order_item]
+    soi_mill_map = {}
+    if soi_names:
+        for r in frappe.get_all(
+            "Sales Order Item",
+            filters={"name": ["in", soi_names]},
+            fields=["name", "custom_fabric_mill"],
+        ):
+            soi_mill_map[r.name] = r.custom_fabric_mill or ""
     for line in mr_lines:
         header = mr_by_name.get(line.parent)
         if not header or header.docstatus != 0:
@@ -190,6 +208,10 @@ def _requisitions_awaiting_po(category_value=None):
         if header.material_request_type != "Purchase":
             continue
         if category_value and header.custom_procurement_category != category_value:
+            continue
+        if mill and not _mill_matches(
+            soi_mill_map.get(line.custom_sales_order_item, ""), mill
+        ):
             continue
         # converted once ANY PO references the same SO item + fabric
         already = any(
@@ -220,16 +242,18 @@ def _requisitions_awaiting_po(category_value=None):
 
 
 @frappe.whitelist()
-def get_cockpit_data(category=None, season=None):
+def get_cockpit_data(category=None, season=None, mill=None):
     """
     One-call payload for the Procurement Cockpit page:
     KPI cards + Kanban pipeline + Gantt timeline + pending requisitions.
     """
     category_value = _category_filter(category)
     cards = _build_po_cards(category_value)
+    if mill and mill != "all":
+        cards = [c for c in cards if _mill_matches(c["mill"], mill)]
 
     # ---- KPI 1: Requisitions Awaiting PO ----
-    pending_reqs = _requisitions_awaiting_po(category_value)
+    pending_reqs = _requisitions_awaiting_po(category_value, mill)
 
     # ---- KPI 2: Awaiting PI / LC Opening ----
     awaiting_pi = [
@@ -246,6 +270,15 @@ def get_cockpit_data(category=None, season=None):
     # (Gazipur Store submits Purchase Receipts; HO verifies. Category tabs do
     # not apply to GRNs yet — custom fields land with Prompt 16.)
     grns_pending = frappe.db.count("Purchase Receipt", {"docstatus": 1})
+    if mill and mill != "all":
+        from one_composite_erp.one_composite_erp.utils.mill_registry import (
+            resolve_supplier_for_mill,
+        )
+        sup = resolve_supplier_for_mill(mill, create_if_missing=False)
+        grns_pending = (
+            frappe.db.count("Purchase Receipt", {"docstatus": 1, "supplier": sup})
+            if sup else 0
+        )
 
     # ---- Kanban board ----
     kanban = {col["key"]: [] for col in KANBAN_COLUMNS}

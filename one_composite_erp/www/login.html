@@ -14,14 +14,14 @@
 <div class="oneerp-login-wrap">
 	<div class="oneerp-login-aurora"></div>
 
-	<div class="oneerp-login-card">
-		<!-- Language Toggle -->
-		<div class="oneerp-lang-toggle" id="oneerp-lang-toggle" role="group" aria-label="Language">
-			<button type="button" class="lang-btn" data-lang="en" data-en="English" data-bn="English">English</button>
-			<span class="lang-sep">|</span>
-			<button type="button" class="lang-btn" data-lang="bn" data-en="🌐 বাংলা" data-bn="🌐 বাংলা">🌐 বাংলা</button>
-		</div>
+	<!-- Language Toggle (anchored top-right, outside the card) -->
+	<div class="oneerp-lang-toggle" id="oneerp-lang-toggle" role="group" aria-label="Language">
+		<button type="button" class="lang-btn" data-lang="en" data-en="English" data-bn="English">English</button>
+		<span class="lang-sep">|</span>
+		<button type="button" class="lang-btn" data-lang="bn" data-en="বাংলা" data-bn="বাংলা">বাংলা</button>
+	</div>
 
+	<div class="oneerp-login-card">
 		<!-- Brand Header -->
 		<div class="oneerp-brand-head">
 			<span class="one-group-badge">ONE GROUP</span>
@@ -43,7 +43,13 @@
 					data-en="Email Address or Employee ID"
 					data-bn="ইমেইল অ্যাড্রেস বা এমপ্লয়ি আইডি">Email Address or Employee ID</label>
 				<div class="oneerp-input-wrap">
-					<span class="oneerp-input-icon">&#128231;</span>
+					<span class="oneerp-input-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+							stroke-linecap="round" stroke-linejoin="round">
+							<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+							<polyline points="22,6 12,13 2,6" />
+						</svg>
+					</span>
 					<input type="text" id="oneerp-usr" name="usr" class="oneerp-input" autocomplete="username"
 						autofocus required
 						placeholder="e.g. name@onegroup.com  /  OCM-1001"
@@ -55,7 +61,13 @@
 			<div class="oneerp-field">
 				<label class="oneerp-label" for="oneerp-pwd" data-en="Password" data-bn="পাসওয়ার্ড">Password</label>
 				<div class="oneerp-input-wrap">
-					<span class="oneerp-input-icon">&#128274;</span>
+					<span class="oneerp-input-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+							stroke-linecap="round" stroke-linejoin="round">
+							<rect x="3" y="11" width="18" height="11" rx="2" />
+							<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+						</svg>
+					</span>
 					<input type="password" id="oneerp-pwd" name="pwd" class="oneerp-input"
 						autocomplete="current-password" required
 						placeholder="Enter your password"
@@ -69,14 +81,15 @@
 			<div class="oneerp-alert" id="oneerp-alert" hidden></div>
 
 			<button type="submit" class="oneerp-btn" id="oneerp-submit">
-				<span data-en="&#128273; Login to OneERP" data-bn="&#128273; ওয়ান ইআরপি-তে লগইন করুন">&#128273; Login to OneERP</span>
+				<svg class="oneerp-btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+					stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+					aria-hidden="true">
+					<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+					<polyline points="10 17 15 12 10 7" />
+					<line x1="15" y1="12" x2="3" y2="12" />
+				</svg>
+				<span data-en="Login to OneERP" data-bn="ওয়ান ইআরপি-তে লগইন করুন">Login to OneERP</span>
 			</button>
-
-			<p class="oneerp-helper"
-				data-en="Use your registered OneERP email or Employee ID (e.g. OCM-1001)"
-				data-bn="আপনার রেজিস্টার্ড ওয়ান ইআরপি ইমেইল অথবা এমপ্লয়ি আইডি (যেমন OCM-1001) ব্যবহার করুন">
-				Use your registered OneERP email or Employee ID (e.g. OCM-1001)
-			</p>
 
 			<div class="oneerp-links">
 				<a href="#" id="oneerp-forgot-link"
@@ -91,7 +104,13 @@
 					data-en="Email Address or Employee ID"
 					data-bn="ইমেইল অ্যাড্রেস বা এমপ্লয়ি আইডি">Email Address or Employee ID</label>
 				<div class="oneerp-input-wrap">
-					<span class="oneerp-input-icon">&#128231;</span>
+					<span class="oneerp-input-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
+							stroke-linecap="round" stroke-linejoin="round">
+							<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+							<polyline points="22,6 12,13 2,6" />
+						</svg>
+					</span>
 					<input type="text" id="oneerp-forgot-usr" class="oneerp-input" required
 						placeholder="e.g. name@onegroup.com  /  OCM-1001"
 						data-ph-en="e.g. name@onegroup.com  /  OCM-1001"
@@ -101,8 +120,14 @@
 
 			<div class="oneerp-alert" id="oneerp-forgot-alert" hidden></div>
 
-			<button type="submit" class="oneerp-btn oneerp-btn-amber">
-				<span data-en="&#9993; Send reset link" data-bn="&#9993; রিসেট লিংক পাঠান">&#9993; Send reset link</span>
+			<button type="submit" class="oneerp-btn">
+				<svg class="oneerp-btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+					stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+					aria-hidden="true">
+					<line x1="22" y1="2" x2="11" y2="13" />
+					<polygon points="22 2 15 22 11 13 2 9 22 2" />
+				</svg>
+				<span data-en="Send reset link" data-bn="রিসেট লিংক পাঠান">Send reset link</span>
 			</button>
 
 			<div class="oneerp-links">
@@ -116,7 +141,7 @@
 			<p class="entity-caption" data-en="One Group Entities" data-bn="ওয়ান গ্রুপ এন্টিটি">One Group Entities</p>
 			<div class="entity-pills">
 				{% for entity in entities %}
-				<span class="entity-pill">{{ entity.icon }} {{ entity.name }}</span>
+				<span class="entity-pill">{{ entity.svg | safe }}<span class="entity-name">{{ entity.name }}</span></span>
 				{% endfor %}
 			</div>
 		</div>

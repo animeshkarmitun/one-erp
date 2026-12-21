@@ -401,6 +401,11 @@ def _upsert_po_group(supplier, pi_no, lines, row):
             "custom_consumption_kg_per_dz": line["consumption"],
         })
 
+    # Clear orphan links to deleted/stale Sales Order Items
+    for row_item in po.get("items", []):
+        if row_item.custom_sales_order_item and not frappe.db.exists("Sales Order Item", row_item.custom_sales_order_item):
+            row_item.custom_sales_order_item = None
+
     po.flags.ignore_permissions = True
     po.save(ignore_permissions=True)
     return po, is_new

@@ -13,7 +13,7 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 
 	frappe.require('/assets/one_composite_erp/css/oneerp_procurement_cockpit.css');
 
-	var state = { category: 'all', data: null };
+	var state = { category: 'all', mill: 'all', data: null };
 
 	/* ---------------- Action Toolbar ---------------- */
 	page.set_primary_action(__('🔄 Sync & Explode from Master Sheet'), function () {
@@ -44,6 +44,16 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 				<button class="oerp__filter-chip" data-category="fabric">🧶 Fabric Sourcing (FAFA / UDT / ONE)</button>
 				<button class="oerp__filter-chip" data-category="trims">🪡 Trims &amp; Accessories</button>
 				<button class="oerp__filter-chip" data-category="packing">📦 Packing &amp; Holograms</button>
+			</div>
+
+			<div class="oerp__toolbar" id="opc-mill-tabs">
+				<span class="text-muted" style="font-size: var(--oerp-text-xs); align-self: center;">Mill:</span>
+				<button class="oerp__filter-chip oerp__filter-chip--active" data-mill="all">🌐 All Mills</button>
+				<button class="oerp__filter-chip" data-mill="FAFA">FAFA</button>
+				<button class="oerp__filter-chip" data-mill="UDT">UDT</button>
+				<button class="oerp__filter-chip" data-mill="ONE">ONE (In-House)</button>
+				<button class="oerp__filter-chip" data-mill="MARBTEX">Marbtex</button>
+				<button class="oerp__filter-chip" data-mill="KCTEX">Kctex</button>
 			</div>
 
 			<div class="oerp__kpi-grid">
@@ -94,6 +104,14 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 		load_data();
 	});
 
+	/* ---------------- Mill filter chips ---------------- */
+	$('#opc-mill-tabs').on('click', '.oerp__filter-chip', function () {
+		$('#opc-mill-tabs .oerp__filter-chip').removeClass('oerp__filter-chip--active');
+		$(this).addClass('oerp__filter-chip--active');
+		state.mill = $(this).attr('data-mill');
+		load_data();
+	});
+
 	/* ---------------- Drawer close ---------------- */
 	$('#opc-backdrop').on('click', close_drawers);
 	$(document).on('click', '.opc-drawer-close', close_drawers);
@@ -102,7 +120,7 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 	function load_data() {
 		frappe.call({
 			method: 'one_composite_erp.one_composite_erp.page.oneerp_procurement_cockpit.oneerp_procurement_cockpit.get_cockpit_data',
-			args: { category: state.category },
+			args: { category: state.category, mill: state.mill },
 			freeze: true,
 			freeze_message: __('Loading Procurement Cockpit...'),
 		}).then(function (r) {
@@ -169,7 +187,7 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 			return;
 		}
 		var rows = pos.map(function (p) {
-			return '<li class="opc-po-link"><a href="#/purchase-order/' + encodeURIComponent(p) + '">' + p + '</a></li>';
+			return '<li class="opc-po-link"><a href="/app/purchase-order/' + encodeURIComponent(p) + '">' + p + '</a></li>';
 		}).join('');
 		frappe.msgprint({
 			title: title,

@@ -71,10 +71,10 @@ frappe.pages['oneerp-floor-requisition'].on_page_load = function (wrapper) {
 					esc(t('Request from Store', 'স্টোরে রিকুইজিশন দিন')) + '</button>';
 			} else if (s.status === 'waiting_store') {
 				status_chip = '<span class="floor-status waiting">⏳ ' + esc(t('Waiting Store', 'স্টোরের অপেক্ষায়')) + '</span>';
-				action = '<a class="btn btn-default btn-sm" href="#/material-request/' + encodeURIComponent(s.mr) + '">' + esc(s.mr) + '</a>';
+				action = '<a class="btn btn-default btn-sm" href="/app/material-request/' + encodeURIComponent(s.mr) + '">' + esc(s.mr) + '</a>';
 			} else {
 				status_chip = '<span class="floor-status issued">✅ ' + esc(t('Issued to Cutting', 'কাটিংয়ে ইস্যু হয়েছে')) + '</span>';
-				action = '<a class="btn btn-default btn-sm" href="#/material-request/' + encodeURIComponent(s.mr) + '">' + esc(s.mr) + '</a>';
+				action = '<a class="btn btn-default btn-sm" href="/app/material-request/' + encodeURIComponent(s.mr) + '">' + esc(s.mr) + '</a>';
 			}
 
 			return '<div class="floor-card">' +

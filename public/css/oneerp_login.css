@@ -81,27 +81,30 @@ body.oneerp-login-page .page_content {
 	backdrop-filter: blur(14px);
 }
 
-/* Language toggle */
+/* Language toggle — anchored to the viewport's top-right, outside the card
+   (glass on the dark aurora). Absolutely positioned against .oneerp-login-wrap. */
 .oneerp-lang-toggle {
 	position: absolute;
-	inset-block-start: var(--oerp-space-lg);
-	inset-inline-end: 18px;
+	inset-block-start: 22px;
+	inset-inline-end: 22px;
+	z-index: 50;
 	display: inline-flex;
 	align-items: center;
 	gap: var(--oerp-space-xs);
-	background: var(--oerp-primary-soft);
-	border: 1px solid var(--oerp-indigo-200);
+	background: rgb(255 255 255 / 0.12);
+	border: 1px solid rgb(255 255 255 / 0.22);
 	border-radius: var(--oerp-radius-pill);
 	padding: 3px var(--oerp-space-md);
 	font-size: var(--oerp-text-xs);
 	font-weight: 600;
-	color: var(--oerp-indigo-700);
+	color: rgb(226 232 240 / 0.9);
+	backdrop-filter: blur(10px);
 }
 
 .oneerp-lang-toggle .lang-btn {
 	border: 0;
 	background: transparent;
-	color: var(--oerp-slate-500);
+	color: rgb(203 213 225 / 0.85);
 	font-size: var(--oerp-text-xs);
 	font-weight: 600;
 	padding: 2px 6px;
@@ -110,31 +113,32 @@ body.oneerp-login-page .page_content {
 }
 
 .oneerp-lang-toggle .lang-btn.active {
-	background: var(--oerp-primary-hover);
-	color: var(--oerp-on-primary);
-	box-shadow: 0 2px 6px rgb(79 70 229 / 0.4);
+	background: rgb(255 255 255 / 0.95);
+	color: var(--oerp-indigo-700);
+	box-shadow: 0 2px 8px rgb(2 6 23 / 0.35);
 }
 
 .oneerp-lang-toggle .lang-sep {
-	color: var(--oerp-indigo-200);
+	color: rgb(255 255 255 / 0.28);
 }
 
 /* Brand header */
 .oneerp-brand-head {
 	text-align: center;
-	padding: 18px 6px 6px;
+	padding: 2px 6px 6px;
 }
 
 .one-group-badge {
 	display: inline-block;
-	background: var(--oerp-grad-brand);
-	color: var(--oerp-on-primary);
+	background: var(--oerp-primary-soft);
+	border: 1px solid var(--oerp-indigo-200);
+	color: var(--oerp-indigo-700);
 	font-size: var(--oerp-text-2xs);
 	font-weight: 800;
 	letter-spacing: 0.22em;
 	padding: 4px 14px 4px 16px;
 	border-radius: var(--oerp-radius-pill);
-	box-shadow: 0 3px 10px rgb(245 158 11 / 0.45);
+	box-shadow: none;
 }
 
 .oneerp-logo-line {
@@ -194,9 +198,15 @@ body.oneerp-login-page .page_content {
 .oneerp-input-icon {
 	position: absolute;
 	inset-inline-start: 14px;
-	font-size: 17px;
-	opacity: 0.85;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0.7;
 	pointer-events: none;
+}
+
+.oneerp-input-icon svg {
+	display: block;
 }
 
 .oneerp-input {
@@ -267,6 +277,10 @@ body.oneerp-login-page .page_content {
 .oneerp-btn {
 	inline-size: 100%;
 	block-size: 48px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
 	border: 0;
 	border-radius: var(--oerp-radius-md);
 	background: var(--oerp-grad-btn);
@@ -277,6 +291,11 @@ body.oneerp-login-page .page_content {
 	cursor: pointer;
 	box-shadow: 0 10px 22px -6px rgb(79 70 229 / 0.55);
 	transition: transform var(--oerp-dur-fast) ease, box-shadow var(--oerp-dur-fast) ease, opacity var(--oerp-dur-fast) ease;
+}
+
+.oneerp-btn-icon {
+	flex: none;
+	opacity: 0.92;
 }
 
 .oneerp-btn:hover {
@@ -294,20 +313,7 @@ body.oneerp-login-page .page_content {
 	transform: none;
 }
 
-.oneerp-btn-amber {
-	background: var(--oerp-grad-brand);
-	box-shadow: 0 10px 22px -6px rgb(245 158 11 / 0.5);
-}
-
-/* Helper + links */
-.oneerp-helper {
-	margin: var(--oerp-space-md) 2px var(--oerp-space-xs);
-	font-size: var(--oerp-text-xs);
-	line-height: 1.55;
-	color: var(--oerp-text-faint);
-	text-align: center;
-}
-
+/* Links */
 .oneerp-links {
 	text-align: center;
 	margin: var(--oerp-space-xs) 0 var(--oerp-space-xs);
@@ -358,6 +364,14 @@ body.oneerp-login-page .page_content {
 	color: var(--oerp-slate-600);
 	backdrop-filter: blur(6px);
 	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.entity-pill .entity-svg {
+	color: var(--oerp-slate-400);
+	flex: none;
 }
 
 /* Footer */
@@ -383,7 +397,6 @@ body.oneerp-login-page .page_content {
 	}
 
 	.oneerp-lang-toggle {
-		position: static;
-		margin-block-end: var(--oerp-space-xs);
-	}
-}
+		inset-block-start: 12px;
+		inset-inline-end: 12px;
+	}}

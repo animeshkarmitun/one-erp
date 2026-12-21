@@ -5,7 +5,11 @@ import json
 import frappe
 from frappe.utils import flt, cint, getdate
 
-from one_composite_erp.one_composite_erp.utils.master_auto_creator import auto_create_masters_for_row
+from one_composite_erp.one_composite_erp.utils.master_auto_creator import (
+	auto_create_masters_for_row,
+	ensure_customer,
+	ensure_customer_group,
+)
 
 
 # ---------- Field Mapping: Excel row key -> Sales Order Item fieldname ----------
@@ -130,6 +134,15 @@ def upsert_merchandising(rows, commit=False):
 	diff_rows = []
 	stats = {"created": 0, "updated": 0, "unchanged": 0, "masters_created": 0}
 
+	# Pre-resolve customer and customer_group to ensure valid ERPNext Customer documents
+	for row in rows:
+		if row.get("customer_group"):
+			ensure_customer_group(row["customer_group"])
+		if row.get("customer"):
+			c_name = ensure_customer(row["customer"], row.get("customer_group"))
+			if c_name:
+				row["customer"] = c_name
+
 	# Group rows by (customer, season)
 	groups = {}
 	for row in rows:
@@ -203,6 +216,9 @@ def upsert_merchandising(rows, commit=False):
 										val_to_set = getdate(val_to_set) if val_to_set else None
 									setattr(item, erp_field, val_to_set)
 								break
+						for it in so_doc.items:
+							if it.delivery_date and getdate(so_doc.transaction_date) > getdate(it.delivery_date):
+								so_doc.transaction_date = getdate(it.delivery_date)
 						so_doc.save(ignore_permissions=True)
 				else:
 					stats["unchanged"] += 1
@@ -218,6 +234,7 @@ def upsert_merchandising(rows, commit=False):
 
 					if not so_name:
 						# Create new Sales Order
+						ex_date = getdate(row.get("ex_fty_date") or frappe.utils.today())
 						so_init = {
 							"doctype": "Sales Order",
 							"customer": customer,
@@ -227,7 +244,8 @@ def upsert_merchandising(rows, commit=False):
 							"custom_customer_group_division": row.get("customer_group") or "",
 							"custom_factory_merchandiser": row.get("merchandiser") or "",
 							"company": company,
-							"delivery_date": getdate(row.get("ex_fty_date") or frappe.utils.today()),
+							"transaction_date": ex_date,
+							"delivery_date": ex_date,
 							"items": [],
 						}
 						if default_wh:
@@ -262,6 +280,8 @@ def upsert_merchandising(rows, commit=False):
 					}
 					if default_wh:
 						item_data["warehouse"] = default_wh
+					if so_doc.transaction_date and item_data["delivery_date"] and getdate(so_doc.transaction_date) > getdate(item_data["delivery_date"]):
+						so_doc.transaction_date = getdate(item_data["delivery_date"])
 					so_doc.append("items", item_data)
 					so_doc.save(ignore_permissions=True)
 

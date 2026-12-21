@@ -46,6 +46,7 @@ fixtures = [
 after_install = "one_composite_erp.setup.install.after_install"
 after_migrate = [
     "one_composite_erp.setup.install.setup_roles",
+    "one_composite_erp.setup.install.setup_procurement_docperms",
     "one_composite_erp.setup.install.seed_buyer_approved_supplier_matrix",
     "one_composite_erp.setup.install.restrict_desk_workspaces",
     "one_composite_erp.setup.store_setup.setup_stores",

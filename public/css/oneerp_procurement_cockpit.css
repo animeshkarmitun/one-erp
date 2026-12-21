@@ -475,7 +475,20 @@
 .opc-drawer-body {
 	flex: 1;
 	overflow-y: auto;
+	overflow-x: hidden;
 	padding: 16px 18px;
+}
+
+/* Wide requisition tables scroll inside their group, not through the drawer */
+.opc-conv-group {
+	min-width: 0;
+	overflow-x: auto;
+}
+
+.opc-conv-table {
+	min-width: 380px;
+	margin: 0;
+	font-size: 11.5px;
 }
 
 .opc-drawer-foot {
@@ -543,8 +556,6 @@
 	align-items: baseline;
 }
 
-.opc-conv-table { margin: 0; font-size: 11.5px; }
-
 .opc-conv-table th {
 	font-size: 10px;
 	text-transform: uppercase;
@@ -553,12 +564,24 @@
 }
 
 .opc-conv-controls {
-	display: grid;
-	grid-template-columns: 1.3fr 1fr 1fr 1fr auto;
+	display: flex;
+	flex-wrap: wrap;
 	gap: 6px;
 	padding: 10px 12px;
 	background: #f8fafc;
 	border-top: 1px solid #e2e8f0;
+}
+
+.opc-conv-controls .form-control,
+.opc-conv-controls select {
+	flex: 1 1 120px;
+	min-width: 0;
+}
+
+/* The action button always takes its own full-width row — never clipped */
+.opc-conv-controls .conv-btn {
+	flex: 1 1 100%;
+	white-space: nowrap;
 }
 
 /* ---------- PO list modal ---------- */

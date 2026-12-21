@@ -29,6 +29,12 @@ def ensure_customer(customer_name, customer_group=None):
 	if frappe.db.exists("Customer", customer_name):
 		return customer_name
 
+	actual_name = customer_name
+	if not frappe.db.exists("Customer", actual_name) and frappe.db.exists("Customer Group", actual_name):
+		actual_name = f"{customer_name} (Buyer)"
+		if frappe.db.exists("Customer", actual_name):
+			return actual_name
+
 	cg = None
 	if customer_group:
 		cg = ensure_customer_group(customer_group)
@@ -41,7 +47,7 @@ def ensure_customer(customer_name, customer_group=None):
 
 	doc = frappe.get_doc({
 		"doctype": "Customer",
-		"customer_name": customer_name,
+		"customer_name": actual_name,
 		"customer_group": cg,
 		"territory": territory,
 		"customer_type": "Company",
