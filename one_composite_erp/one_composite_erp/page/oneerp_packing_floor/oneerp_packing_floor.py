@@ -87,7 +87,7 @@ def get_packing_floor_data():
             "urgent_10d": len([p for p in awaiting if p["days_to_ex_fty"] is not None and p["days_to_ex_fty"] <= 10]),
         },
         "humidity": humidity,
-        "rows": awaiting[:200],
+        "rows": awaiting,
     }
 
 

@@ -70,7 +70,7 @@ app_logo_url = "/assets/one_composite_erp/images/oneerp-logo.svg"
 
 # Global JS & CSS (white-label interceptor)
 # Tokens + components (design.md P0) load before whitelabel so branding keeps last word.
-app_include_js = ["/assets/one_composite_erp/js/oneerp_whitelabel.js", "/assets/one_composite_erp/js/oneerp_home_redirect.js", "/assets/one_composite_erp/js/oneerp_charts.js", "/assets/one_composite_erp/js/oneerp_camera_upload.js"]
+app_include_js = ["/assets/one_composite_erp/js/oneerp_whitelabel.js", "/assets/one_composite_erp/js/oneerp_home_redirect.js", "/assets/one_composite_erp/js/oneerp_charts.js", "/assets/one_composite_erp/js/oneerp_camera_upload.js", "/assets/one_composite_erp/js/oneerp_table_utils.js"]
 app_include_css = [
 	"/assets/one_composite_erp/css/oneerp-tokens.css",
 	"/assets/one_composite_erp/css/oneerp-components.css",

@@ -164,9 +164,9 @@ def get_executive_dashboard(entity=None):
         for b in SPEND_BUCKETS
     ]
 
-    # ---- Pending Approvals queue rows (top 12) ----
+    # ---- Pending Approvals queue rows (FULL qualified dataset — no silent truncation) ----
     approval_rows = []
-    for p in pending[:12]:
+    for p in pending:
         amount_bdt = get_po_amount_in_bdt(p)
         approval_rows.append({
             "po": p.name,

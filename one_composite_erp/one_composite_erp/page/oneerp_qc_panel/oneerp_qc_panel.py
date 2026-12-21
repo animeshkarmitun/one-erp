@@ -81,7 +81,7 @@ def get_qc_panel_data():
             "score_per_100_sq_yd", "defect_points_total", "gsm_variance_pct", "supplier",
         ],
         order_by="creation desc",
-        limit=30,
+        limit_page_length=0,
     )
     passed = sum(1 for r in results if r.verdict == "PASSED")
     grade_b = sum(1 for r in results if r.verdict == "GRADE B HOLD")

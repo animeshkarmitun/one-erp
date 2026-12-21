@@ -201,6 +201,10 @@ frappe.pages['oneerp-executive-dashboard'].on_page_load = function (wrapper) {
 			</table>
 			</div>`;
 		$('#oed-approvals').html(html);
+		var aprTbl = document.querySelector('#oed-approvals table');
+		if (window.oneerp && window.oneerp.makeTableSortable && aprTbl) {
+			window.oneerp.makeTableSortable(aprTbl);
+		}
 	}
 
 	$(wrapper).on('input', '#oed-apr-search', function () {

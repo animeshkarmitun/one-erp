@@ -168,6 +168,10 @@ frappe.pages['oneerp-packing-floor'].on_page_load = function (wrapper) {
 			</tr>`;
 		}).join('');
 		$('#opf-tbody').html(html || '<tr><td colspan="10"><div class="oerp__empty"><span class="oerp__empty__icon">🔍</span>No matching packing lines.</div></td></tr>');
+		var tbl = wrapper.querySelector('.oerp__data-table');
+		if (window.oneerp && window.oneerp.makeTableSortable && tbl) {
+			window.oneerp.makeTableSortable(tbl);
+		}
 	}
 
 	$(wrapper).on('input', '#opf-search', function () {
