@@ -14,6 +14,12 @@ frappe.pages['oneerp-store-ops'].on_page_load = function (wrapper) {
 
 	var state = { data: null, store: 'fabric', lang: store_lang() };
 
+	page.add_inner_button(__('+ Batch Card (OCML-QR-125)'), function () {
+		frappe.set_route('List', 'Fabric Batch Card');
+	}, 'records');
+	page.add_inner_button(__('+ Subcontract Challan (P/E)'), function () {
+		frappe.set_route('List', 'Subcontract Challan');
+	}, 'records');
 	page.add_inner_button(__('Refresh'), function () { load_data(); }, 'refresh');
 
 	$(wrapper).find('.layout-main-section').append(`

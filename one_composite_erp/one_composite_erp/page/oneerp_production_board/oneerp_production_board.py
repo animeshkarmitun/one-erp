@@ -117,6 +117,6 @@ def get_production_board_data():
             "avg_progress_pct": round(shipped_pct, 0),
             "fabric_issued_styles": len([b for b in with_data if b["fabric_state"] == "Issued"]),
         },
-        "rows": with_data[:200],
+        "rows": with_data,
         "trend": trend,
     }

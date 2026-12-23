@@ -42,7 +42,16 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 				<div class="oerp__panel__title">Shipped vs Planned — by EX-FTY Month</div>
 				<div class="oerp__panel__body"><div id="opb-trend"></div></div>
 			</div>
-			<table class="oerp__data-table oerp__data-table--zebra">
+			<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 10px;">
+				<input type="search" id="opb-search" placeholder="Search Bulk #, Style, Buyer, Merchandiser..." style="flex:1;min-width:220px;max-width:360px;border:1px solid var(--oerp-border);border-radius:var(--oerp-radius-sm);padding:6px 12px;font-size:13px;">
+				<div id="opb-chips" style="display:flex;gap:6px;flex-wrap:wrap;">
+					<button type="button" class="oerp__filter-chip oerp__filter-chip--active" data-filter="all">All</button>
+					<button type="button" class="oerp__filter-chip" data-filter="issued">Fabric Issued</button>
+					<button type="button" class="oerp__filter-chip" data-filter="at_risk">At Risk (≤21d)</button>
+				</div>
+			</div>
+			<div style="overflow-x:auto;">
+			<table class="oerp__data-table oerp__data-table--zebra" id="opb-table" style="min-width:860px;">
 				<thead>
 					<tr>
 						<th>Bulk</th><th>Style</th><th>Buyer</th>
@@ -54,6 +63,7 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 				</thead>
 				<tbody id="opb-tbody"></tbody>
 			</table>
+			</div>
 		</div>
 	`);
 
@@ -70,6 +80,48 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 		return `<span class="oerp__countdown ${mod}"><span class="oerp__countdown__value">${days}</span><span class="oerp__countdown__unit">d</span></span>`;
 	}
 
+	var opbState = { rows: [], filter: 'all', query: '' };
+
+	function render_rows() {
+		var q = (opbState.query || '').trim().toLowerCase();
+		var rows = (opbState.rows || []).filter(function (b) {
+			if (opbState.filter === 'issued' && b.fabric_state !== 'Issued') return false;
+			if (opbState.filter === 'at_risk' && !b.at_risk) return false;
+			if (!q) return true;
+			return [b.bulk_no, b.style, b.customer, b.merchandiser, b.ex_fty].join(' ').toLowerCase().indexOf(q) >= 0;
+		});
+		var html = rows.map(function (b) {
+			var pct = Math.min(Number(b.progress_pct) || 0, 100);
+			var fabric = b.fabric_state === 'Issued'
+				? `<span class="oerp__status-pill oerp__status-pill--info">${esc(b.fabric_kg)} kg</span>`
+				: '<span class="oerp__status-pill oerp__status-pill--neutral">Not Requested</span>';
+			return `<tr>
+				<td style="white-space:nowrap;">${esc(b.bulk_no)}</td>
+				<td class="oerp__data-table__cell--strong" style="white-space:nowrap;">${esc(b.style)}</td>
+				<td>${esc(b.customer)}</td>
+				<td class="oerp__data-table__cell--num">${(b.planned || 0).toLocaleString('en-US')}</td>
+				<td class="oerp__data-table__cell--num">${(b.shipped || 0).toLocaleString('en-US')}</td>
+				<td class="oerp__data-table__cell--num oerp__data-table__cell--strong">${(b.balance || 0).toLocaleString('en-US')}</td>
+				<td style="white-space:nowrap;">${fabric}</td>
+				<td><div class="oerp__progress"><div class="oerp__progress__fill" style="inline-size:${pct}%"></div><span class="oerp__progress__label">${pct}%</span></div></td>
+				<td style="white-space:nowrap;">${esc(b.ex_fty || '—')}</td>
+				<td style="white-space:nowrap;">${countdown(b.days_to_ex_fty, b.at_risk)}</td>
+			</tr>`;
+		}).join('');
+		$('#opb-tbody').html(html || '<tr><td colspan="10"><div class="oerp__empty"><span class="oerp__empty__icon">📋</span>' + (opbState.rows.length ? 'No matching styles.' : 'No planned production lines yet.') + '</div></td></tr>');
+		if (window.oneerp && window.oneerp.makeTableSortable) {
+			window.oneerp.makeTableSortable(document.getElementById('opb-table'));
+		}
+	}
+
+	$(wrapper).on('input', '#opb-search', function () { opbState.query = $(this).val() || ''; render_rows(); });
+	$(wrapper).on('click', '#opb-chips .oerp__filter-chip', function () {
+		opbState.filter = $(this).attr('data-filter') || 'all';
+		$('#opb-chips .oerp__filter-chip').removeClass('oerp__filter-chip--active');
+		$(this).addClass('oerp__filter-chip--active');
+		render_rows();
+	});
+
 	function load_data() {
 		frappe.call({
 			method: 'one_composite_erp.one_composite_erp.page.oneerp_production_board.oneerp_production_board.get_production_board_data',
@@ -83,26 +135,8 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 				$('#opb-fabric').text(k.fabric_issued_styles || 0);
 				$('#opb-risk').text(k.at_risk || 0);
 
-				var rows = r.message.rows || [];
-				var html = rows.map(function (b) {
-					var pct = Math.min(Number(b.progress_pct) || 0, 100);
-					var fabric = b.fabric_state === 'Issued'
-						? `<span class="oerp__status-pill oerp__status-pill--info">${esc(b.fabric_kg)} kg</span>`
-						: '<span class="oerp__status-pill oerp__status-pill--neutral">Not Requested</span>';
-					return `<tr>
-						<td>${esc(b.bulk_no)}</td>
-						<td class="oerp__data-table__cell--strong">${esc(b.style)}</td>
-						<td>${esc(b.customer)}</td>
-						<td class="oerp__data-table__cell--num">${(b.planned || 0).toLocaleString('en-US')}</td>
-						<td class="oerp__data-table__cell--num">${(b.shipped || 0).toLocaleString('en-US')}</td>
-						<td class="oerp__data-table__cell--num oerp__data-table__cell--strong">${(b.balance || 0).toLocaleString('en-US')}</td>
-						<td>${fabric}</td>
-						<td><div class="oerp__progress"><div class="oerp__progress__fill" style="inline-size:${pct}%"></div><span class="oerp__progress__label">${pct}%</span></div></td>
-						<td>${esc(b.ex_fty || '—')}</td>
-						<td>${countdown(b.days_to_ex_fty, b.at_risk)}</td>
-					</tr>`;
-				}).join('');
-				$('#opb-tbody').html(html || '<tr><td colspan="10"><div class="oerp__empty"><span class="oerp__empty__icon">📋</span>No planned production lines yet.</div></td></tr>');
+				opbState.rows = r.message.rows || [];
+				render_rows();
 
 				// ---- P3: trend line chart (fallback: dense table) ----
 				var trend = r.message.trend || [];

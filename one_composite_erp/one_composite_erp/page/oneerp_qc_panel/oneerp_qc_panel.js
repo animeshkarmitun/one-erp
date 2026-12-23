@@ -58,7 +58,25 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 	$('.tab-lang-toggle').on('click', '.tab-lang-btn', function () {
 		state.lang = $(this).attr('data-lang');
 		try { localStorage.setItem('oneerp_lang', state.lang); } catch (e) {}
-		apply_lang();
+		$(wrapper).on('click', '.qc-escalate-btn', function () {
+		var qc_name = $(this).attr('data-qc');
+		frappe.call({
+			method: 'one_composite_erp.one_composite_erp.doctype.garment_qc_inspection.garment_qc_inspection.record_escalation_failure',
+			args: { qc_name: qc_name, remarks: 'Escalated from QC Tablet' },
+			freeze: true,
+			callback: function (r) {
+				if (r.message) {
+					frappe.show_alert({
+						message: __('QC {0} → {1}', [r.message.name, r.message.sampling_stage]),
+						indicator: 'orange',
+					});
+					load_data();
+				}
+			},
+		});
+	});
+
+	apply_lang();
 	});
 
 	function apply_lang() {
@@ -111,11 +129,19 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 		var rhtml = results.map(function (q) {
 			var cls = q.verdict === 'PASSED' ? 'qc-passed' : (q.verdict === 'GRADE B HOLD' ? 'qc-grade-b-row' : 'qc-failed-row');
 			var label = q.verdict === 'PASSED' ? '✅ GRADE A' : (q.verdict === 'GRADE B HOLD' ? '⚠️ GRADE B HOLD' : '🔴 FAILED');
+			var actions = '';
+			if (q.verdict === 'FAILED' && q.quarantine_status !== 'Quarantined' && q.quarantine_status !== 'Return to Mill') {
+				actions += '<button type="button" class="btn btn-xs btn-warning qc-escalate-btn" data-qc="' + esc(q.name) + '" style="margin-left:8px;">Escalate (+10%)</button>';
+			}
+			if (q.verdict === 'GRADE B HOLD' || q.quarantine_status === 'Quarantined' || q.quarantine_status === 'Return to Mill') {
+				actions += '<a class="btn btn-xs btn-default" href="/app/garment-qc-inspection/' + encodeURIComponent(q.name) + '" style="margin-left:8px;">Q.A.M Dispose</a>';
+			}
 			return '<div class="qc-result-row ' + cls + '">' +
 				'<span class="qc-verdict">' + label + '</span>' +
 				'<strong>' + esc(q.fabric_code || '') + '</strong>' +
 				'<span>' + esc(q.roll_no || '') + (q.d65_shade_band ? ' · ' + esc(q.d65_shade_band) : '') + '</span>' +
 				'<span class="qc-score">' + (q.score_per_100_sq_yd || 0) + ' ' + esc(t('pts/100sqyd', 'পয়েন্ট/১০০ বর্গগজ')) + '</span>' +
+				actions +
 				'</div>';
 		}).join('');
 		$('#qc-results').html(rhtml || '<div class="tab-empty">' + esc(t('No inspections recorded today yet.', 'আজ এখনো কোনো ইন্সপেকশন হয়নি।')) + '</div>');
@@ -287,6 +313,24 @@ frappe.pages['oneerp-qc-panel'].on_page_load = function (wrapper) {
 		$('#qc-filter-chips .oerp__filter-chip').removeClass('oerp__filter-chip--active');
 		$(this).addClass('oerp__filter-chip--active');
 		if (state.data) render_all();
+	});
+
+	$(wrapper).on('click', '.qc-escalate-btn', function () {
+		var qc_name = $(this).attr('data-qc');
+		frappe.call({
+			method: 'one_composite_erp.one_composite_erp.doctype.garment_qc_inspection.garment_qc_inspection.record_escalation_failure',
+			args: { qc_name: qc_name, remarks: 'Escalated from QC Tablet' },
+			freeze: true,
+			callback: function (r) {
+				if (r.message) {
+					frappe.show_alert({
+						message: __('QC {0} → {1}', [r.message.name, r.message.sampling_stage]),
+						indicator: 'orange',
+					});
+					load_data();
+				}
+			},
+		});
 	});
 
 	apply_lang();

@@ -105,7 +105,7 @@ def get_export_desk_data():
             "next_cutoff_in_days": next_cutoff,
             "pcs_to_ship": round(sum(r["balance"] for r in ready), 0),
         },
-        "bookings": bookings[:100],
-        "ready_rows": ready[:200],
+        "bookings": bookings,
+        "ready_rows": ready,
         "horizon": horizon_rows,
     }

@@ -66,11 +66,13 @@ def _mill_matches(card_mill, mill):
     return (card_mill or "").strip().upper() == mill.strip().upper()
 
 
-def _build_po_cards(category_value=None):
+def _build_po_cards(category_value=None, company=None):
     """All active POs with rolled-up item totals for Kanban + Gantt."""
     po_filters = {"docstatus": ["<", 2]}
     if category_value:
         po_filters["custom_procurement_category"] = category_value
+    if company:
+        po_filters["company"] = company
 
     pos = frappe.get_all(
         "Purchase Order",
@@ -242,13 +244,16 @@ def _requisitions_awaiting_po(category_value=None, mill=None):
 
 
 @frappe.whitelist()
-def get_cockpit_data(category=None, season=None, mill=None):
+def get_cockpit_data(category=None, season=None, mill=None, entity=None):
     """
     One-call payload for the Procurement Cockpit page:
     KPI cards + Kanban pipeline + Gantt timeline + pending requisitions.
     """
+    from one_composite_erp.setup.company_setup import get_company_for_key, get_one_group_entities
+
+    company = get_company_for_key(entity) if entity and entity != "all" else None
     category_value = _category_filter(category)
-    cards = _build_po_cards(category_value)
+    cards = _build_po_cards(category_value, company=company)
     if mill and mill != "all":
         cards = [c for c in cards if _mill_matches(c["mill"], mill)]
 
@@ -305,7 +310,13 @@ def get_cockpit_data(category=None, season=None, mill=None):
             ),
         })
 
+    qc_filters = {"quarantine_status": ["in", ["Quarantined", "Return to Mill"]]}
+    if company:
+        qc_filters["company"] = company
+    quarantined_count = frappe.db.count("Garment QC Inspection", qc_filters)
+
     return {
+        "entities": get_one_group_entities(include_all=True),
         "kpis": {
             "requisitions_awaiting_po": {
                 "count": len(pending_reqs),
@@ -314,6 +325,7 @@ def get_cockpit_data(category=None, season=None, mill=None):
             "awaiting_pi_lc": {"count": len(awaiting_pi), "pos": [c["po"] for c in awaiting_pi]},
             "overdue_eta_risk": {"count": len(overdue), "pos": [c["po"] for c in overdue]},
             "grns_pending_verification": {"count": grns_pending},
+            "quarantined_claims": {"count": quarantined_count},
         },
         "kanban": {"columns": KANBAN_COLUMNS, "cards": kanban},
         "gantt": gantt,

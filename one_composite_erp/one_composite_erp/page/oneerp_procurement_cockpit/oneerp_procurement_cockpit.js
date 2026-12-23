@@ -13,7 +13,7 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 
 	frappe.require('/assets/one_composite_erp/css/oneerp_procurement_cockpit.css');
 
-	var state = { category: 'all', mill: 'all', data: null };
+	var state = { category: 'all', mill: 'all', entity: 'all', data: null };
 
 	/* ---------------- Action Toolbar ---------------- */
 	page.set_primary_action(__('🔄 Sync & Explode from Master Sheet'), function () {
@@ -28,6 +28,10 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 		frappe.new_doc('Purchase Order');
 	});
 
+	page.add_inner_button(__('Fabric Booking (OCML-QR-178)'), function () {
+		frappe.set_route('List', 'Fabric Booking Sheet');
+	}, 'booking');
+
 	page.add_inner_button(__('📊 Supplier Price Book'), function () {
 		frappe.set_route('List', 'Buyer Approved Supplier Matrix');
 	}, 'bar-chart');
@@ -39,6 +43,8 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 	/* ---------------- Page DOM ---------------- */
 	$(wrapper).find('.layout-main-section').append(`
 		<div class="opc-wrapper" style="font-family: var(--oerp-font-family);">
+			<div class="oerp__toolbar" id="opc-entity-tabs"></div>
+
 			<div class="oerp__toolbar" id="opc-tabs">
 				<button class="oerp__filter-chip oerp__filter-chip--active" data-category="all">📋 All Procurement</button>
 				<button class="oerp__filter-chip" data-category="fabric">🧶 Fabric Sourcing (FAFA / UDT / ONE)</button>
@@ -56,7 +62,7 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 				<button class="oerp__filter-chip" data-mill="KCTEX">Kctex</button>
 			</div>
 
-			<div class="oerp__kpi-grid">
+			<div class="oerp__kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(195px,1fr));">
 				<div class="oerp__kpi-card oerp__kpi-card--info" id="kpi-requisitions">
 					<div class="oerp__kpi-card__label"><span>📌 Requisitions Awaiting PO</span> <i class="fa fa-file-text-o"></i></div>
 					<div class="oerp__kpi-card__value" id="kpi-req-count">0</div>
@@ -76,6 +82,11 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 					<div class="oerp__kpi-card__label"><span>📝 Factory GRNs Pending Verification</span> <i class="fa fa-truck"></i></div>
 					<div class="oerp__kpi-card__value" id="kpi-grn-count">0</div>
 					<div class="oerp__kpi-card__sub">Gazipur Store receipts awaiting HO confirmation</div>
+				</div>
+				<div class="oerp__kpi-card oerp__kpi-card--risk" id="kpi-quarantine" style="cursor:pointer;">
+					<div class="oerp__kpi-card__label"><span>🔒 Quarantined / Vendor Claims</span> <i class="fa fa-shield"></i></div>
+					<div class="oerp__kpi-card__value" id="kpi-quar-count">0</div>
+					<div class="oerp__kpi-card__sub">Return-to-mill &amp; locked QC lots</div>
 				</div>
 			</div>
 
@@ -116,15 +127,34 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 	$('#opc-backdrop').on('click', close_drawers);
 	$(document).on('click', '.opc-drawer-close', close_drawers);
 
+	/* ---------------- Entity tabs (5 real companies) ---------------- */
+	function render_entity_tabs() {
+		var ents = (state.data && state.data.entities) || [];
+		if (!ents.length) return;
+		var html = '<span class="text-muted" style="font-size: var(--oerp-text-xs); align-self: center;">Company:</span>' +
+			ents.map(function (e) {
+				var active = e.key === state.entity ? ' oerp__filter-chip--active' : '';
+				return '<button class="oerp__filter-chip' + active + '" data-entity="' + e.key + '">' +
+					(e.short_code === 'ALL' ? '🌐 All One Group' : escape_html(e.short_code)) + '</button>';
+			}).join('');
+		$('#opc-entity-tabs').html(html);
+	}
+
+	$('#opc-entity-tabs').on('click', '.oerp__filter-chip', function () {
+		state.entity = $(this).attr('data-entity') || 'all';
+		load_data();
+	});
+
 	/* ---------------- Data load ---------------- */
 	function load_data() {
 		frappe.call({
 			method: 'one_composite_erp.one_composite_erp.page.oneerp_procurement_cockpit.oneerp_procurement_cockpit.get_cockpit_data',
-			args: { category: state.category, mill: state.mill },
+			args: { category: state.category, mill: state.mill, entity: state.entity },
 			freeze: true,
 			freeze_message: __('Loading Procurement Cockpit...'),
 		}).then(function (r) {
 			state.data = r.message;
+			render_entity_tabs();
 			render_all();
 		});
 	}
@@ -168,8 +198,13 @@ frappe.pages['oneerp-procurement-cockpit'].on_page_load = function (wrapper) {
 		$('#kpi-pi-count').toggleClass('opc-blink', k.awaiting_pi_lc.count > 0);
 		$('#kpi-risk-count').text(k.overdue_eta_risk.count);
 		$('#kpi-grn-count').text(k.grns_pending_verification.count);
+		$('#kpi-quar-count').text((k.quarantined_claims && k.quarantined_claims.count) || 0);
 
 		$('#kpi-requisitions').css('cursor', 'pointer').off('click').on('click', open_convert_drawer);
+		$('#kpi-quarantine').off('click').on('click', function () {
+			frappe.route_options = { quarantine_status: ['in', ['Quarantined', 'Return to Mill']] };
+			frappe.set_route('List', 'Garment QC Inspection');
+		});
 		$('#kpi-awaiting-pi').css('cursor', 'pointer').off('click').on('click', function () {
 			show_po_list('⏳ Awaiting PI / LC Opening', state.data.kpis.awaiting_pi_lc.pos, 'orange');
 		});

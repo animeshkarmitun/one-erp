@@ -35,7 +35,7 @@ def get_floor_requisition_data():
             "custom_fabric_3", "custom_kerp_bulk_no", "custom_ex_fty_date",
         ],
         order_by="parent desc, idx asc",
-        limit=60,
+        limit_page_length=0,
     )
     so_customers = {
         r.name: r.customer for r in frappe.get_all(
@@ -127,11 +127,12 @@ def get_floor_requisition_data():
 
 
 @frappe.whitelist()
-def request_materials_from_store(so_item_name):
+def request_materials_from_store(so_item_name, overcut_pct=0):
     """
     1-tap '[Request from Store]' per style: auto-creates a Material Request
     (Material Issue) for the style's fabrics. Idempotent — returns the
     existing pending requisition when one is already open.
+    Supports configurable `overcut_pct` (0%–2% FR-4.3 Overcut Buffer).
     """
     if not so_item_name:
         frappe.throw(frappe._("Sales Order Item is required."))
@@ -164,12 +165,16 @@ def request_materials_from_store(so_item_name):
         ["customer", "company", "custom_season"], as_dict=True,
     )
 
+    overcut = max(0.0, min(flt(overcut_pct), 2.0))
+
     mr = frappe.new_doc("Material Request")
     mr.material_request_type = "Material Issue"
     mr.transaction_date = today()
     mr.company = so.company or frappe.defaults.get_global_default("company")
     mr.custom_buyer_customer = so.customer
     mr.custom_season = so.custom_season
+    if frappe.get_meta("Material Request").has_field("custom_overcut_buffer_pct"):
+        mr.custom_overcut_buffer_pct = overcut
     mr.title = f"Cutting Floor Requisition - {so_item.custom_5_digit_style or so_item.item_code}"
 
     fabrics = [
@@ -189,6 +194,8 @@ def request_materials_from_store(so_item_name):
             product_type=so_item.custom_4_digit_style,
         )
         required_kg = compute_required_kg(so_item.qty, consumption)
+        if overcut > 0:
+            required_kg = math.ceil(round(required_kg * (1.0 + overcut / 100.0), 6))
         if required_kg <= 0:
             continue
         # Ensure the fabric exists as a stock Item
