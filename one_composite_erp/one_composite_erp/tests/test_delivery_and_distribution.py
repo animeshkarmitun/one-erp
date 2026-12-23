@@ -63,3 +63,37 @@ class TestDeliveryAndDistribution(FrappeTestCase):
         dn.custom_final_inspection_ref = fsi.name
         dn.custom_is_covered_truck = 1
         dn_validate(dn)  # should not raise
+        self.assertTrue(fsi.name.startswith("FSI-20"))
+        self.assertNotIn(".YYYY.", fsi.name)
+
+    def test_residual_closeout_transfer_splits_stock_lot_and_leftover(self):
+        from one_composite_erp.one_composite_erp.page.oneerp_export_desk.oneerp_export_desk import (
+            create_residual_closeout_transfer,
+        )
+
+        company = frappe.defaults.get_global_default("company")
+        item_code = frappe.db.get_value("Item", {"is_stock_item": 1, "disabled": 0}, "name")
+        if not item_code:
+            item = frappe.new_doc("Item")
+            item.item_code = "TEST-RESIDUAL-TEE"
+            item.item_name = "Test Residual Tee"
+            item.item_group = frappe.db.get_value("Item Group", {"is_group": 0}, "name") or "All Item Groups"
+            item.stock_uom = "Nos"
+            item.is_stock_item = 1
+            item.insert(ignore_permissions=True)
+            item_code = item.name
+
+        res = create_residual_closeout_transfer(
+            item_code=item_code,
+            stock_lot_qty=35,
+            leftover_qty=12,
+            company=company,
+            remarks="Unit test closeout",
+        )
+        self.assertTrue(frappe.db.exists("Stock Entry", res["name"]))
+        se = frappe.get_doc("Stock Entry", res["name"])
+        self.assertEqual(len(se.items), 2)
+        self.assertEqual(se.items[0].qty, 35)
+        self.assertEqual(se.items[1].qty, 12)
+        self.assertIn("Stock Lot", se.items[0].t_warehouse)
+        self.assertIn("Leftover", se.items[1].t_warehouse)

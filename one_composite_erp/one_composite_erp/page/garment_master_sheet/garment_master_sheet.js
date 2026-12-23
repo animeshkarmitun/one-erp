@@ -92,6 +92,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
                 <div id="filter-mrcd-wrap" style="width: 130px;"></div>
                 <div id="filter-custgroup-wrap" style="width: 130px;"></div>
                 <div id="filter-mill-wrap" style="width: 110px;"></div>
+                <div id="filter-class-wrap" style="width: 115px;"></div>
 
                 <button type="button" id="toggle-attention-btn" class="btn btn-sm btn-outline-danger" style="border-radius: 999px; font-weight: 600; padding: 4px 14px; margin-left: auto;">
                     ⚠️ Needs Attention (<span id="attention-count">0</span>)
@@ -112,6 +113,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
                             <th class="pinned-2 sortable" data-sort="bulk_no">Bulk # <span class="sort-icon"></span></th>
                             <th class="pinned-3 sortable" data-sort="hbi_po">HBI_PO <span class="sort-icon"></span></th>
                             <th class="pinned-4 sortable" data-sort="style_5digit">5-Digit Style <span class="sort-icon"></span></th>
+                            <th class="sortable" data-sort="order_classification">Class <span class="sort-icon"></span></th>
                             <th class="sortable" data-sort="season">Season <span class="sort-icon"></span></th>
                             <th class="sortable" data-sort="factory_unit">Factory <span class="sort-icon"></span></th>
                             <th class="sortable" data-sort="account_holder">Account <span class="sort-icon"></span></th>
@@ -142,6 +144,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
                             <th class="pinned-2"><input type="text" data-col="bulk_no" placeholder="Filter..."></th>
                             <th class="pinned-3"><input type="text" data-col="hbi_po" placeholder="Filter..."></th>
                             <th class="pinned-4"><input type="text" data-col="style_5digit" placeholder="Filter..."></th>
+                            <th><input type="text" data-col="order_classification" placeholder="BUYER/SUB"></th>
                             <th><input type="text" data-col="season" placeholder="Season..."></th>
                             <th><input type="text" data-col="factory_unit" placeholder="Unit..."></th>
                             <th><input type="text" data-col="account_holder" placeholder="Account..."></th>
@@ -168,7 +171,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
                         </tr>
                     </thead>
                     <tbody id="master-grid-tbody">
-                        <tr><td colspan="27" style="text-align: center; padding: 40px; color: #64748b;"><i class="fa fa-spinner fa-spin"></i> Loading merchandising orders...</td></tr>
+                        <tr><td colspan="28" style="text-align: center; padding: 40px; color: #64748b;"><i class="fa fa-spinner fa-spin"></i> Loading merchandising orders...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -211,6 +214,12 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
     let mill_ctrl = frappe.ui.form.make_control({
         df: { fieldname: 'fabric_mill', fieldtype: 'Select', options: '\nONE\nUDT\nFAFA\nMarbtex\nKctex', placeholder: 'Fabric Mill', change: () => load_data() },
         parent: $wrapper.find('#filter-mill-wrap'),
+        render_input: true
+    });
+
+    let order_class_ctrl = frappe.ui.form.make_control({
+        df: { fieldname: 'order_classification', fieldtype: 'Select', options: '\nBUYER\nSUB', placeholder: 'Order Class', change: () => load_data() },
+        parent: $wrapper.find('#filter-class-wrap'),
         render_input: true
     });
 
@@ -327,7 +336,8 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
             account_holder: account_ctrl.get_value(),
             factory_merchandiser: mrcd_ctrl.get_value(),
             customer_group: custgroup_ctrl.get_value(),
-            fabric_mill: mill_ctrl.get_value()
+            fabric_mill: mill_ctrl.get_value(),
+            order_classification: order_class_ctrl.get_value()
         };
     }
 
@@ -338,6 +348,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
         mrcd_ctrl.set_value('');
         custgroup_ctrl.set_value('');
         mill_ctrl.set_value('');
+        order_class_ctrl.set_value('');
         $('#quick-search').val('');
         column_filters = {};
         filter_attention_only = false;
@@ -393,7 +404,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
                 let rowStr = [
                     row.season, row.factory_unit, row.account_holder, row.customer_group,
                     row.customer, row.bulk_no, row.hbi_po, row.product_type_4digit,
-                    row.style_5digit, row.item_code, row.fabric_mill, row.supplier_pi_no,
+                    row.style_5digit, row.order_classification, row.item_code, row.fabric_mill, row.supplier_pi_no,
                     row.fabric_1, row.factory_merchandiser
                 ].join(' ').toLowerCase();
 
@@ -422,7 +433,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
     function render_table_rows(rows) {
         let $tbody = $('#master-grid-tbody').empty();
         if (!rows.length) {
-            $tbody.html('<tr><td colspan="27" style="text-align: center; padding: 40px; color: #64748b;">No active garment merchandising order lines match criteria.</td></tr>');
+            $tbody.html('<tr><td colspan="28" style="text-align: center; padding: 40px; color: #64748b;">No active garment merchandising order lines match criteria.</td></tr>');
             return;
         }
 
@@ -448,6 +459,7 @@ frappe.pages['garment-master-sheet'].on_page_load = function(wrapper) {
                         <span class="cell-actions"><span class="cell-edit-btn" title="Edit">✎</span><span class="cell-hist-btn" title="View History">🕒</span></span>
                     </td>
                     <td class="pinned-4" style="font-weight: 600;">${row.style_5digit || ''}</td>
+                    <td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.02em;${(row.order_classification || 'BUYER').toUpperCase() === 'SUB' ? 'background:#fef3c7;color:#92400e;' : 'background:#e0e7ff;color:#3730a3;'}">${frappe.utils.escape_html((row.order_classification || 'BUYER').toUpperCase())}</span></td>
                     <td>${row.season || ''}</td>
                     <td>${row.factory_unit || ''}</td>
                     <td>${row.account_holder || ''}</td>

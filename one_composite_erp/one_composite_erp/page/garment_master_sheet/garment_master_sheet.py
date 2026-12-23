@@ -42,6 +42,9 @@ def get_master_sheet_data(filters=None):
     if filters.get("fabric_mill"):
         conditions.append("so_item.custom_fabric_mill = %(fabric_mill)s")
         values["fabric_mill"] = filters["fabric_mill"]
+    if filters.get("order_classification"):
+        conditions.append("COALESCE(NULLIF(so.custom_order_classification, ''), 'BUYER') = %(order_classification)s")
+        values["order_classification"] = filters["order_classification"]
 
     where_clause = " AND ".join(conditions)
 
@@ -54,6 +57,7 @@ def get_master_sheet_data(filters=None):
             so.custom_account_holder as account_holder,
             so.custom_customer_group_division as customer_group,
             so.customer as customer,
+            COALESCE(NULLIF(so.custom_order_classification, ''), 'BUYER') as order_classification,
             so_item.custom_kerp_bulk_no as bulk_no,
             so_item.custom_hbi_po_no as hbi_po,
             so_item.item_code as item_code,
@@ -90,6 +94,10 @@ def get_master_sheet_data(filters=None):
     total_balance = 0
     total_local = 0
     total_import = 0
+    total_buyer_qty = 0
+    total_sub_qty = 0
+    buyer_lines = 0
+    sub_lines = 0
 
     for r in records:
         confirmed = flt(r.confirmed_qty)
@@ -105,6 +113,13 @@ def get_master_sheet_data(filters=None):
             total_local += confirmed
         else:
             total_import += confirmed
+
+        if (r.order_classification or "BUYER").upper() == "SUB":
+            total_sub_qty += confirmed
+            sub_lines += 1
+        else:
+            total_buyer_qty += confirmed
+            buyer_lines += 1
 
         # Check soft-red danger conditions:
         # 1. HBI_PO is missing / empty
@@ -130,6 +145,10 @@ def get_master_sheet_data(filters=None):
             "total_balance_qty": total_balance,
             "total_local_qty": total_local,
             "total_import_qty": total_import,
+            "total_buyer_qty": total_buyer_qty,
+            "total_sub_qty": total_sub_qty,
+            "buyer_lines": buyer_lines,
+            "sub_lines": sub_lines,
             "total_lines": len(records)
         }
     }

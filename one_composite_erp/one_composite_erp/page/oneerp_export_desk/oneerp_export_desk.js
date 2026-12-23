@@ -19,11 +19,14 @@ frappe.pages['oneerp-export-desk'].on_page_load = function (wrapper) {
 	page.add_inner_button(__('New Dispatch Gate Pass'), function () {
 		frappe.new_doc('Delivery Note');
 	}, 'dispatch');
+	page.add_inner_button(__('Stock Lot / Leftover Closeout'), function () {
+		open_closeout_wizard();
+	}, 'dispatch');
 	page.add_inner_button(__('Refresh'), function () {
 		load_data();
 	}, 'refresh');
 
-	var state = { bookings: [], ready: [], bQuery: '', bFilter: 'all', rQuery: '' };
+	var state = { bookings: [], ready: [], bQuery: '', bFilter: 'all', rQuery: '', companies: [], default_company: '', closeout_warehouses: {} };
 
 	$(wrapper).find('.layout-main-section').append(`
 		<div style="font-family: var(--oerp-font-family);">
@@ -168,6 +171,68 @@ frappe.pages['oneerp-export-desk'].on_page_load = function (wrapper) {
 	});
 	$(wrapper).on('input', '#oxd-r-search', function () { state.rQuery = $(this).val() || ''; render_ready(); });
 
+	function open_closeout_wizard() {
+		var comps = (state.companies && state.companies.length) ? state.companies : [state.default_company].filter(Boolean);
+		var whMap = state.closeout_warehouses || {};
+		var initComp = state.default_company || comps[0] || '';
+
+		function routePreview(comp) {
+			var w = whMap[comp] || {};
+			return `<div style="font-size:12px;background:var(--control-bg);border-radius:6px;padding:8px 10px;line-height:1.6;">
+				<div><b>Source:</b> ${esc(w.finished_goods || 'Finished Goods Store')}</div>
+				<div><b>Stock Lot →</b> ${esc(w.stock_lot || 'Stock Lot Warehouse')} <i>(Showroom / Bulk)</i></div>
+				<div><b>Leftover →</b> ${esc(w.leftover || 'Leftover Warehouse')} <i>(Local Market / Banglabazar)</i></div>
+			</div>`;
+		}
+
+		var dlg = new frappe.ui.Dialog({
+			title: __('Stock Lot vs. Leftover Closeout Wizard (FR-7.2)'),
+			fields: [
+				{ fieldname: 'company', fieldtype: 'Select', label: __('Company'), options: comps.join('\n'), default: initComp, reqd: 1, change: function () {
+					dlg.fields_dict.preview_html.$wrapper.html(routePreview(dlg.get_value('company')));
+				}},
+				{ fieldname: 'item_code', fieldtype: 'Link', label: __('Garment / Item Code'), options: 'Item', reqd: 1 },
+				{ fieldname: 'sales_order', fieldtype: 'Link', label: __('Sales Order (Optional)'), options: 'Sales Order' },
+				{ fieldtype: 'Section Break', label: __('Residual Split Quantities') },
+				{ fieldname: 'stock_lot_qty', fieldtype: 'Float', label: __('Stock Lot Qty (Showroom / Bulk)'), default: 0 },
+				{ fieldtype: 'Column Break' },
+				{ fieldname: 'leftover_qty', fieldtype: 'Float', label: __('Leftover Qty (Local Market / Banglabazar)'), default: 0 },
+				{ fieldtype: 'Section Break' },
+				{ fieldname: 'preview_html', fieldtype: 'HTML', options: routePreview(initComp) },
+				{ fieldname: 'remarks', fieldtype: 'Small Text', label: __('Remarks / Closeout Reason') },
+			],
+			primary_action_label: __('Create Transfer Entry'),
+			primary_action: function (vals) {
+				if ((flt(vals.stock_lot_qty) <= 0) && (flt(vals.leftover_qty) <= 0)) {
+					frappe.msgprint(__('Enter a positive quantity for Stock Lot or Leftover.'));
+					return;
+				}
+				frappe.call({
+					method: 'one_composite_erp.one_composite_erp.page.oneerp_export_desk.oneerp_export_desk.create_residual_closeout_transfer',
+					args: vals,
+					freeze: true,
+					freeze_message: __('Creating Stock Lot / Leftover transfer...'),
+					callback: function (r) {
+						if (!r.message) return;
+						var res = r.message;
+						var link = `<a href="/app/stock-entry/${encodeURIComponent(res.name)}">${esc(res.name)}</a>`;
+						frappe.msgprint({
+							title: __('Closeout Transfer Created (Draft)'),
+							indicator: 'green',
+							message: __('Stock Entry {0} created for review.<br>Stock Lot: <b>{1}</b> → {2}<br>Leftover: <b>{3}</b> → {4}', [
+								link,
+								res.stock_lot_qty || 0, esc(res.stock_lot_warehouse || '—'),
+								res.leftover_qty || 0, esc(res.leftover_warehouse || '—'),
+							]),
+						});
+						dlg.hide();
+					},
+				});
+			},
+		});
+		dlg.show();
+	}
+
 	function load_data() {
 		frappe.call({
 			method: 'one_composite_erp.one_composite_erp.page.oneerp_export_desk.oneerp_export_desk.get_export_desk_data',
@@ -183,6 +248,9 @@ frappe.pages['oneerp-export-desk'].on_page_load = function (wrapper) {
 
 				state.bookings = r.message.bookings || [];
 				state.ready = r.message.ready_rows || [];
+				state.companies = r.message.companies || [];
+				state.default_company = r.message.default_company || '';
+				state.closeout_warehouses = r.message.closeout_warehouses || {};
 
 				// ---- P3: cut-off horizon chart (fallback: dense table) ----
 				var horizon = r.message.horizon || [];

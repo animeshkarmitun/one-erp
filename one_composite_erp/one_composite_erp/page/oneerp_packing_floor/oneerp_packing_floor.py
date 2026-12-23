@@ -78,6 +78,20 @@ def get_packing_floor_data():
         "dehumidifying_room": _latest_rh("Dehumidifying Room"),
     }
 
+    packing_slips = frappe.get_all(
+        "Packing Slip",
+        fields=[
+            "name",
+            "delivery_note",
+            "docstatus",
+            "custom_polybag_airholes_verified",
+            "custom_team_size_breakdown",
+            "custom_humidity_log_ref",
+        ],
+        order_by="modified desc",
+        limit=50,
+    )
+
     awaiting = [p for p in plan if p["balance"] > 0]
     return {
         "kpis": {
@@ -87,6 +101,7 @@ def get_packing_floor_data():
             "urgent_10d": len([p for p in awaiting if p["days_to_ex_fty"] is not None and p["days_to_ex_fty"] <= 10]),
         },
         "humidity": humidity,
+        "packing_slips": packing_slips,
         "rows": awaiting,
     }
 
@@ -106,4 +121,23 @@ def log_packing_humidity(zone, humidity_pct, dwell_hours=0, remarks=""):
         "zone": doc.zone,
         "humidity_pct": doc.humidity_pct,
         "status_action": doc.status_action,
+    }
+
+
+@frappe.whitelist()
+def save_packing_spec_log(packing_slip, airholes_verified=1, team_size_breakdown="", humidity_log_ref=""):
+    """Update polybag air-holes, team/color/size matrix & RH ref on a Packing Slip."""
+    if not packing_slip or not frappe.db.exists("Packing Slip", packing_slip):
+        frappe.throw(frappe._("Select a valid Packing Slip to save polybag & size matrix details."))
+    doc = frappe.get_doc("Packing Slip", packing_slip)
+    doc.check_permission("write")
+    doc.custom_polybag_airholes_verified = 1 if frappe.utils.cint(airholes_verified) else 0
+    doc.custom_team_size_breakdown = (team_size_breakdown or "").strip()
+    doc.custom_humidity_log_ref = (humidity_log_ref or "").strip()
+    doc.save(ignore_permissions=True)
+    return {
+        "name": doc.name,
+        "airholes_verified": doc.custom_polybag_airholes_verified,
+        "team_size_breakdown": doc.custom_team_size_breakdown,
+        "humidity_log_ref": doc.custom_humidity_log_ref,
     }

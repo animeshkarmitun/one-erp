@@ -31,7 +31,7 @@ def get_production_board_data():
     )
     so_map = {
         r.name: r for r in frappe.get_all(
-            "Sales Order", fields=["name", "customer", "custom_factory_merchandiser"],
+            "Sales Order", fields=["name", "customer", "custom_factory_merchandiser", "custom_order_classification"],
             limit_page_length=0,
         )
     }
@@ -71,6 +71,7 @@ def get_production_board_data():
         board.append({
             "sales_order": r.parent,
             "customer": so.customer,
+            "order_classification": (so.custom_order_classification or "BUYER").upper(),
             "merchandiser": so.custom_factory_merchandiser or "",
             "bulk_no": r.custom_kerp_bulk_no or "",
             "style": r.custom_5_digit_style or r.custom_4_digit_style or r.item_code,
@@ -113,6 +114,8 @@ def get_production_board_data():
     return {
         "kpis": {
             "styles": len(with_data),
+            "buyer_styles": len([b for b in with_data if b["order_classification"] != "SUB"]),
+            "sub_styles": len([b for b in with_data if b["order_classification"] == "SUB"]),
             "at_risk": len([b for b in with_data if b["at_risk"]]),
             "avg_progress_pct": round(shipped_pct, 0),
             "fabric_issued_styles": len([b for b in with_data if b["fabric_state"] == "Issued"]),

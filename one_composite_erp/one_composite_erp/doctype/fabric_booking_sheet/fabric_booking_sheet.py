@@ -11,7 +11,7 @@ Fabric Booking Sheet (OCML-QR-178) — Pillar 1 Sourcing Demand Intake.
 """
 import frappe
 from frappe.model.document import Document
-from frappe.utils import flt
+from frappe.utils import cint, flt, getdate, nowdate
 
 from one_composite_erp.setup.store_setup import get_warehouse_by_zone
 
@@ -52,3 +52,97 @@ class FabricBookingSheet(Document):
             next_status = "Routed to Mill"
         frappe.db.set_value(self.doctype, self.name, "status", next_status)
         self.status = next_status
+
+
+@frappe.whitelist()
+def explode_booking_to_procurement(docname, auto_create_po=0):
+    """
+    Direct trigger from Fabric Booking Sheet (OCML-QR-178) to procurement_exploder.py.
+    1. Idempotently creates/updates a Purchase Material Request (PR) from this
+       booking's part_items (using procurement_exploder item/uom/warehouse helpers).
+    2. When auto_create_po=1 and season/customer context exists, also runs
+       explode_master_sheet_to_procurement(auto_create_po=True) to refresh POs.
+    """
+    from one_composite_erp.one_composite_erp.utils.procurement_exploder import (
+        _clamp_schedule_date,
+        _ensure_fabric_item,
+        _get_default_warehouse,
+        _get_fabric_uom,
+        explode_master_sheet_to_procurement,
+    )
+
+    doc = frappe.get_doc("Fabric Booking Sheet", docname)
+    doc.check_permission("read")
+    if not doc.get("part_items"):
+        frappe.throw(frappe._("Add at least one Part Item before exploding to PR/PO."))
+
+    pr_title = f"Fabric Booking PR - {doc.name}"
+    existing_mr = frappe.db.get_value(
+        "Material Request",
+        {"title": pr_title, "docstatus": 0},
+        "name",
+    )
+    if existing_mr:
+        mr = frappe.get_doc("Material Request", existing_mr)
+        mr.set("items", [])
+        pr_created = False
+    else:
+        mr = frappe.new_doc("Material Request")
+        mr.material_request_type = "Purchase"
+        mr.transaction_date = getdate(nowdate())
+        mr.company = doc.company or frappe.defaults.get_global_default("company")
+        mr.custom_procurement_category = "Fabric"
+        mr.custom_season = doc.season
+        mr.custom_buyer_customer = doc.customer
+        mr.title = pr_title
+        pr_created = True
+
+    uom = _get_fabric_uom()
+    target_wh = doc.target_qc_hold_warehouse or _get_default_warehouse(mr.company)
+    sched_date = _clamp_schedule_date(doc.delivery_deadline, mr.transaction_date)
+
+    # Aggregate Kg per (fabric_code, garment_part) to avoid redundant rows
+    aggregated = {}
+    for row in doc.part_items:
+        qty = flt(row.total_kg or (flt(row.bulk_kg) + flt(row.sample_kg)))
+        if qty <= 0 or not row.fabric_code:
+            continue
+        key = (row.fabric_code, row.garment_part or "")
+        aggregated[key] = aggregated.get(key, 0.0) + qty
+
+    if not aggregated:
+        frappe.throw(frappe._("Part items have zero total Kg. Enter Bulk or Sample Kg first."))
+
+    for (fabric_code, part), qty in aggregated.items():
+        mr.append("items", {
+            "item_code": _ensure_fabric_item(fabric_code),
+            "qty": round(qty, 3),
+            "uom": uom,
+            "warehouse": target_wh,
+            "schedule_date": sched_date,
+            "description": f"{doc.name} · {doc.order_classification or 'BUYER'} · {part}",
+            "custom_style_code": doc.style_code or "",
+            "custom_fabric_code": fabric_code,
+        })
+
+    mr.flags.ignore_permissions = True
+    mr.save(ignore_permissions=True)
+
+    exploder_result = None
+    if cint(auto_create_po) and (doc.season or doc.customer):
+        exploder_result = explode_master_sheet_to_procurement(
+            season=doc.season or None,
+            customer=doc.customer or None,
+            auto_create_po=True,
+        )
+
+    frappe.db.set_value(doc.doctype, doc.name, "status", "Exploded to PR/PO")
+    return {
+        "status": "Exploded to PR/PO",
+        "material_request": mr.name,
+        "pr_created": pr_created,
+        "total_kg": round(sum(aggregated.values()), 3),
+        "lines_count": len(aggregated),
+        "purchase_orders": (exploder_result or {}).get("purchase_orders", []),
+        "exploder_summary": exploder_result,
+    }

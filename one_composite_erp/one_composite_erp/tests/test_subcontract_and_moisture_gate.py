@@ -33,6 +33,8 @@ class TestSubcontractAndMoistureGate(FrappeTestCase):
         sc.save(ignore_permissions=True)
         sc.submit()
         self.assertEqual(sc.docstatus, 1)
+        self.assertTrue(sc.name.startswith("SC-20"))
+        self.assertNotIn(".YYYY.", sc.name)
 
     def test_humidity_sop_thresholds(self):
         company = frappe.defaults.get_global_default("company")
@@ -67,3 +69,5 @@ class TestSubcontractAndMoistureGate(FrappeTestCase):
         rel.dwell_hours = 2.5
         rel.insert(ignore_permissions=True)
         self.assertEqual(rel.status_action, "Released for Packing (<60%)")
+        self.assertTrue(ok_log.name.startswith("HUM-20"))
+        self.assertNotIn(".YYYY.", ok_log.name)

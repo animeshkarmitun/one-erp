@@ -46,6 +46,8 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 				<input type="search" id="opb-search" placeholder="Search Bulk #, Style, Buyer, Merchandiser..." style="flex:1;min-width:220px;max-width:360px;border:1px solid var(--oerp-border);border-radius:var(--oerp-radius-sm);padding:6px 12px;font-size:13px;">
 				<div id="opb-chips" style="display:flex;gap:6px;flex-wrap:wrap;">
 					<button type="button" class="oerp__filter-chip oerp__filter-chip--active" data-filter="all">All</button>
+					<button type="button" class="oerp__filter-chip" data-filter="buyer">BUYER</button>
+					<button type="button" class="oerp__filter-chip" data-filter="sub">SUB</button>
 					<button type="button" class="oerp__filter-chip" data-filter="issued">Fabric Issued</button>
 					<button type="button" class="oerp__filter-chip" data-filter="at_risk">At Risk (≤21d)</button>
 				</div>
@@ -54,7 +56,7 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 			<table class="oerp__data-table oerp__data-table--zebra" id="opb-table" style="min-width:860px;">
 				<thead>
 					<tr>
-						<th>Bulk</th><th>Style</th><th>Buyer</th>
+						<th>Bulk</th><th>Style</th><th>Class</th><th>Buyer</th>
 						<th class="oerp__data-table__cell--num">Planned</th>
 						<th class="oerp__data-table__cell--num">Shipped</th>
 						<th class="oerp__data-table__cell--num">Balance</th>
@@ -85,19 +87,24 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 	function render_rows() {
 		var q = (opbState.query || '').trim().toLowerCase();
 		var rows = (opbState.rows || []).filter(function (b) {
+			if (opbState.filter === 'buyer' && (b.order_classification || 'BUYER') !== 'BUYER') return false;
+			if (opbState.filter === 'sub' && (b.order_classification || 'BUYER') !== 'SUB') return false;
 			if (opbState.filter === 'issued' && b.fabric_state !== 'Issued') return false;
 			if (opbState.filter === 'at_risk' && !b.at_risk) return false;
 			if (!q) return true;
-			return [b.bulk_no, b.style, b.customer, b.merchandiser, b.ex_fty].join(' ').toLowerCase().indexOf(q) >= 0;
+			return [b.bulk_no, b.style, b.order_classification, b.customer, b.merchandiser, b.ex_fty].join(' ').toLowerCase().indexOf(q) >= 0;
 		});
 		var html = rows.map(function (b) {
 			var pct = Math.min(Number(b.progress_pct) || 0, 100);
 			var fabric = b.fabric_state === 'Issued'
 				? `<span class="oerp__status-pill oerp__status-pill--info">${esc(b.fabric_kg)} kg</span>`
 				: '<span class="oerp__status-pill oerp__status-pill--neutral">Not Requested</span>';
+			var cls = (b.order_classification || 'BUYER').toUpperCase();
+			var clsPill = `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.02em;${cls === 'SUB' ? 'background:#fef3c7;color:#92400e;' : 'background:#e0e7ff;color:#3730a3;'}">${esc(cls)}</span>`;
 			return `<tr>
 				<td style="white-space:nowrap;">${esc(b.bulk_no)}</td>
 				<td class="oerp__data-table__cell--strong" style="white-space:nowrap;">${esc(b.style)}</td>
+				<td style="white-space:nowrap;">${clsPill}</td>
 				<td>${esc(b.customer)}</td>
 				<td class="oerp__data-table__cell--num">${(b.planned || 0).toLocaleString('en-US')}</td>
 				<td class="oerp__data-table__cell--num">${(b.shipped || 0).toLocaleString('en-US')}</td>
@@ -108,7 +115,7 @@ frappe.pages['oneerp-production-board'].on_page_load = function (wrapper) {
 				<td style="white-space:nowrap;">${countdown(b.days_to_ex_fty, b.at_risk)}</td>
 			</tr>`;
 		}).join('');
-		$('#opb-tbody').html(html || '<tr><td colspan="10"><div class="oerp__empty"><span class="oerp__empty__icon">📋</span>' + (opbState.rows.length ? 'No matching styles.' : 'No planned production lines yet.') + '</div></td></tr>');
+		$('#opb-tbody').html(html || '<tr><td colspan="11"><div class="oerp__empty"><span class="oerp__empty__icon">📋</span>' + (opbState.rows.length ? 'No matching styles.' : 'No planned production lines yet.') + '</div></td></tr>');
 		if (window.oneerp && window.oneerp.makeTableSortable) {
 			window.oneerp.makeTableSortable(document.getElementById('opb-table'));
 		}

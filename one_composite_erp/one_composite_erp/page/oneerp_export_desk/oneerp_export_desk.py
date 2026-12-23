@@ -12,7 +12,9 @@ from collections import OrderedDict
 from datetime import timedelta
 
 import frappe
-from frappe.utils import date_diff, getdate, today
+from frappe.utils import date_diff, flt, getdate, today
+
+from one_composite_erp.setup.store_setup import get_warehouse_by_zone
 
 
 @frappe.whitelist()
@@ -98,6 +100,16 @@ def get_export_desk_data():
             "ex_fty": r.custom_ex_fty_date,
         })
 
+    companies = frappe.get_all("Company", filters={"is_group": 0}, pluck="name", order_by="name asc")
+    default_company = frappe.defaults.get_global_default("company") or (companies[0] if companies else "")
+    closeout_warehouses = {}
+    for comp in companies:
+        closeout_warehouses[comp] = {
+            "finished_goods": get_warehouse_by_zone("Finished Goods", company=comp) or "",
+            "stock_lot": get_warehouse_by_zone("Stock Lot", company=comp) or "",
+            "leftover": get_warehouse_by_zone("Leftover", company=comp) or "",
+        }
+
     return {
         "kpis": {
             "open_bookings": len(open_bookings),
@@ -108,4 +120,86 @@ def get_export_desk_data():
         "bookings": bookings,
         "ready_rows": ready,
         "horizon": horizon_rows,
+        "default_company": default_company,
+        "companies": companies,
+        "closeout_warehouses": closeout_warehouses,
+    }
+
+
+@frappe.whitelist()
+def create_residual_closeout_transfer(item_code, stock_lot_qty=0, leftover_qty=0, company=None, sales_order=None, remarks=""):
+    """
+    1-Click Closeout Wizard (FR-7.2):
+    Creates a draft Material Transfer Stock Entry moving post-shipment residual
+    garments from Finished Goods Store into:
+      - Stock Lot Warehouse  (Showroom / Bulk sale)
+      - Leftover Warehouse   (Local Market / Banglabazar)
+    """
+    company = company or frappe.defaults.get_global_default("company")
+    if not item_code or not frappe.db.exists("Item", item_code):
+        frappe.throw(frappe._("Select a valid Item Code."))
+
+    sl_qty = max(0.0, flt(stock_lot_qty))
+    lo_qty = max(0.0, flt(leftover_qty))
+    if sl_qty <= 0 and lo_qty <= 0:
+        frappe.throw(frappe._("Enter a positive quantity for Stock Lot or Leftover."))
+
+    fg_wh = get_warehouse_by_zone("Finished Goods", company=company)
+    sl_wh = get_warehouse_by_zone("Stock Lot", company=company)
+    lo_wh = get_warehouse_by_zone("Leftover", company=company)
+
+    if not fg_wh:
+        frappe.throw(frappe._("Finished Goods warehouse not configured for {0}.").format(company))
+    if sl_qty > 0 and not sl_wh:
+        frappe.throw(frappe._("Stock Lot warehouse not configured for {0}.").format(company))
+    if lo_qty > 0 and not lo_wh:
+        frappe.throw(frappe._("Leftover warehouse not configured for {0}.").format(company))
+
+    uom = frappe.db.get_value("Item", item_code, "stock_uom") or "Nos"
+    se = frappe.new_doc("Stock Entry")
+    se.stock_entry_type = "Material Transfer"
+    se.purpose = "Material Transfer"
+    se.company = company
+    se.posting_date = today()
+
+    note_parts = ["Residual Closeout (FR-7.2)"]
+    if sales_order:
+        note_parts.append(f"SO: {sales_order}")
+    if sl_qty > 0:
+        note_parts.append(f"Stock Lot (Showroom/Bulk): {sl_qty}")
+    if lo_qty > 0:
+        note_parts.append(f"Leftover (Local Market/Banglabazar): {lo_qty}")
+    if remarks:
+        note_parts.append(remarks.strip())
+    se.remarks = " | ".join(note_parts)
+
+    if sl_qty > 0:
+        se.append("items", {
+            "item_code": item_code,
+            "qty": sl_qty,
+            "uom": uom,
+            "s_warehouse": fg_wh,
+            "t_warehouse": sl_wh,
+            "allow_zero_valuation_rate": 1,
+        })
+    if lo_qty > 0:
+        se.append("items", {
+            "item_code": item_code,
+            "qty": lo_qty,
+            "uom": uom,
+            "s_warehouse": fg_wh,
+            "t_warehouse": lo_wh,
+            "allow_zero_valuation_rate": 1,
+        })
+
+    se.flags.ignore_permissions = True
+    se.insert(ignore_permissions=True)
+    return {
+        "name": se.name,
+        "company": company,
+        "fg_warehouse": fg_wh,
+        "stock_lot_warehouse": sl_wh if sl_qty > 0 else "",
+        "leftover_warehouse": lo_wh if lo_qty > 0 else "",
+        "stock_lot_qty": sl_qty,
+        "leftover_qty": lo_qty,
     }
